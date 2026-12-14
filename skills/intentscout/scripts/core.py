@@ -199,7 +199,7 @@ def item(source, title, text, url, ts=None, extra=None, author_url=None):
         return None  # callers drop records without a usable link
     try:
         _p = urllib.parse.urlparse(url.strip())
-        if _p.scheme not in ("http", "https") or not _p.hostname or _denied(_p.hostname):
+        if (_p.scheme and _p.scheme not in ("http", "https")) or (_p.hostname and _denied(_p.hostname)):
             return None  # no odd schemes and no deny-listed sites, even as a link
     except ValueError:
         return None
