@@ -153,12 +153,36 @@ def parse_ts(v):
         return None
 
 
-def item(source, title, text, url, ts=None, extra=None):
+_HREF = re.compile(r"""href=["'](https?://[^"'\s<>]+)""", re.I)
+_BARE = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
+
+
+def links_in(raw, limit=3):
+    """Links the poster put in their own post (portfolio, site). Reference only, never fetched."""
+    t = html.unescape(raw or "")
+    seen, out = set(), []
+    for u in _HREF.findall(t) + _BARE.findall(t):
+        u = u.rstrip(".,;:!?")
+        if u in seen or len(u) > 300: continue
+        seen.add(u)
+        try:
+            host = (urllib.parse.urlparse(u).hostname or "").lower()
+        except ValueError:
+            continue
+        if not host or _denied(host): continue
+        out.append(u)
+        if len(out) >= limit: break
+    return out
+
+
+def item(source, title, text, url, ts=None, extra=None, author_url=None):
     if not isinstance(url, str) or not url.strip():
         return None  # callers drop records without a usable link
     iid = hashlib.sha1(url.encode()).hexdigest()[:10]
     return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text, 4000), "url": url,  # prefilter matches on this, then cuts to 400
-            "ts": parse_ts(ts), **(extra or {})}
+            "ts": parse_ts(ts), "links": links_in(text),
+            "author_url": author_url if isinstance(author_url, str) and author_url.startswith("https://") else None,
+            **(extra or {})}
 
 
 # ---- local state: seen history (URL hashes only, no content) ----

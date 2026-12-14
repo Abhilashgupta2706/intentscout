@@ -33,6 +33,10 @@ def _each_query(name, queries, fn):
     if blocked: warn(f"{name} stopped early: {blocked}")
     return out
 
+def _hn_user(h):
+    a = h.get("author")
+    return f"https://news.ycombinator.com/user?id={_q(a)}" if isinstance(a, str) and a else None
+
 def hn_search(queries, days, arg=None):
     def one(q):
         out = []
@@ -41,7 +45,8 @@ def hn_search(queries, days, arg=None):
             try:
                 _add(out, "hn", h.get("title") or h.get("story_title") or "HN comment",
                      h.get("comment_text") or h.get("story_text") or "",
-                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"))
+                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"),
+                     author_url=_hn_user(h))
             except BAD: continue
         return out
     return _each_query("Hacker News", queries, one)
@@ -67,7 +72,8 @@ def _hn_thread_comments(title_part, label, queries):
                 if str(h.get("parent_id")) != str(story["objectID"]):
                     continue  # replies are chatter, not posts
                 _add(out, label, story.get("title", label), h.get("comment_text", ""),
-                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"))
+                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"),
+                     author_url=_hn_user(h))
             except BAD: continue
         return out
     return _each_query("Hacker News", queries, one)
@@ -93,7 +99,8 @@ def github_repos(queries, days, arg=None):
             try:
                 _add(out, "github", r["full_name"], r.get("description") or "", r["html_url"], r.get("pushed_at"),
                      {"stars": r.get("stargazers_count"), "license": (r.get("license") or {}).get("spdx_id"),
-                      "dead_repo": bool(r.get("archived"))})
+                      "dead_repo": bool(r.get("archived"))},
+                     author_url=(r.get("owner") or {}).get("html_url"))
             except BAD: continue
         return out
     return _each_query("GitHub", queries, one)
@@ -116,7 +123,8 @@ def reddit_rss(queries, days, arg="all"):
                 link = e.find("a:link", ns)
                 if link is None: continue
                 _add(out, "reddit", e.findtext("a:title", "", ns), e.findtext("a:content", "", ns),
-                     link.get("href"), e.findtext("a:updated", None, ns))
+                     link.get("href"), e.findtext("a:updated", None, ns),
+                     author_url=e.findtext("a:author/a:uri", None, ns))
     if blocked:
         warn("Reddit blocked us for: " + ", ".join(sorted(set(blocked))) + " (skipped). Try again later or from a home connection.")
     if not out and blocked and len(blocked) == len(subs):

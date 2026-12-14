@@ -1,6 +1,6 @@
 # IntentScout
 
-Free, read-only helper for Claude. Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a quote and a link.
+Free, read-only helper for Claude. Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a short brief, a quote and reference links (the post, the poster's profile on the same site, and any links they wrote in the post). The brief uses only what the post itself says; nothing is looked up on other sites.
 
 Start with one of these (or just type "help"):
 - **Find clients**: "find clients for my web design studio" (experimental)

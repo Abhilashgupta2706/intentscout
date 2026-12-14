@@ -359,4 +359,13 @@ class FinalReview(unittest.TestCase):
         self.assertEqual(route("i want to hire me a developer")["preset"], "hiring")
         self.assertEqual(route("i have no job")["topic"], "")
 
+class ReferenceLinks(unittest.TestCase):
+    def test_links_and_author(self):
+        raw = 'Dev here. <a href="https://myfolio.dev/me">x</a> and https://linkedin.com/in/x and mail a@b.co'
+        it = core.item("hn", "t", raw, "https://news.ycombinator.com/item?id=1", None, None, "https://news.ycombinator.com/user?id=bob")
+        self.assertEqual(it["links"], ["https://myfolio.dev/me"])
+        self.assertEqual(it["author_url"], "https://news.ycombinator.com/user?id=bob")
+        self.assertNotIn("a@b.co", it["text"])
+        self.assertIsNone(core.item("hn", "t", "x", "https://a.b/c", None, None, "javascript:alert(1)")["author_url"])
+
 if __name__ == "__main__": unittest.main()
