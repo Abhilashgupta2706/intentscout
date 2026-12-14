@@ -3,10 +3,10 @@
  "label": "Hire people",
  "sources": [
   "hn_wants_hired",
-  "reddit_rss:forhire"
+  "reddit_rss:forhire|offer"
  ],
  "recency_days": 30,
  "stable": false,
  "experimental": true,
- "rubric": "Every result is a post where the person said they are available, so tag it 'Looking for job'. exact = skills clearly match the request, maybe = adjacent or unclear (say which). Quote only the skills sentence, max 25 words. Never names, handles, emails, personal website or profile URLs; no comparing or ranking people; never guess whether someone is employed; link only to the post. If nothing fits, say so plainly (these sources are mostly tech and creative roles)."
+ "rubric": "Every result is a post where the person said they are available, so tag it 'Looking for job'. exact = skills clearly match the request, maybe = adjacent or unclear (say which). Quote only the skills sentence, max 25 words. Never names, handles, emails or phone numbers in your text; no comparing or ranking people; never guess whether someone is employed; give the post link, plus the item's author_url and links fields as reference links only (these are links, never written into your brief or quote). If nothing fits, say so plainly (these sources are mostly tech and creative roles)."
 }

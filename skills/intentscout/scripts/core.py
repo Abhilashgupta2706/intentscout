@@ -7,7 +7,7 @@ ALLOWED_HOSTS = {
     "www.arbeitnow.com", "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com",
 }
 # Never requested, ever, even if someone adds them to the allowlist by mistake.
-DENY_DOMAINS = ("linkedin.com", "x.com", "twitter.com", "indeed.com", "glassdoor.com", "upwork.com", "fiverr.com")
+DENY_DOMAINS = ("lnkd.in", "t.co", "linkedin.com", "x.com", "twitter.com", "indeed.com", "glassdoor.com", "upwork.com", "fiverr.com")
 MIN_INTERVAL = {"www.reddit.com": 2.0, "api.github.com": 2.0}
 DEFAULT_INTERVAL = 0.5
 HOME = os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout")
@@ -27,7 +27,32 @@ def warn(msg):
 
 
 def _denied(host):
+    import unicodedata
+    host = unicodedata.normalize("NFKC", host or "").lower().replace("\u3002", ".").rstrip(".")
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return True  # unparseable host: refuse
     return any(host == d or host.endswith("." + d) for d in DENY_DOMAINS)
+
+
+CONTACT_HOSTS = ("wa.me", "whatsapp.com", "t.me", "telegram.me", "discord.gg", "discord.com", "signal.me", "calendly.com", "cal.com", "m.me", "telegram.org", "web.telegram.org", "zoom.us", "linktr.ee")
+_NOISE_HOSTS = ("reddit.com", "redd.it", "redditmedia.com", "ycombinator.com", "algolia.com")
+
+
+def safe_url(u):
+    """Reference links only: https, real dotted hostname (no IP), not deny-listed, no userinfo, no query or fragment."""
+    if not isinstance(u, str) or len(u) > 300: return None
+    if re.search(r"[\s\u202a-\u202e\u2066-\u2069\x00-\x1f\x7f\\]", u.strip()): return None
+    try:
+        p = urllib.parse.urlparse(u.strip())
+        host = (p.hostname or "").lower()
+    except ValueError:
+        return None
+    if p.scheme != "https" or not host or "." not in host or p.username or p.password: return None
+    if "%" in p.netloc or not re.fullmatch(r"[a-z0-9.-]+", host) or re.fullmatch(r"[\d.]+", host) or _denied(host): return None
+    if any(host == d or host.endswith("." + d) for d in CONTACT_HOSTS) or "@" in urllib.parse.unquote(p.path) or re.search(r"\d{8,}", re.sub(r"[\s+()-]", "", urllib.parse.unquote(p.path))): return None  # contact channels are never reference links
+    return urllib.parse.urlunparse((p.scheme, p.netloc, p.path, "", "", ""))
 
 
 def _check(url):
@@ -153,12 +178,39 @@ def parse_ts(v):
         return None
 
 
-def item(source, title, text, url, ts=None, extra=None):
+_HREF = re.compile(r"""href=["'](https?://[^"'\s<>]+)""", re.I)
+_BARE = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
+
+
+def links_in(raw, limit=3):
+    """Links the poster put in their own post (portfolio, site). Reference only, never fetched."""
+    t = html.unescape(raw or "")
+    seen, out = set(), []
+    for u in _HREF.findall(t) + _BARE.findall(t):
+        u = u.rstrip(".,;:!?")
+        if u in seen or len(u) > 300: continue
+        seen.add(u)
+        u = safe_url(u)
+        if not u or any(h in u.split("/")[2].lower() for h in _NOISE_HOSTS) or u in out: continue
+        out.append(u)
+        if len(out) >= limit: break
+    return out
+
+
+def item(source, title, text, url, ts=None, extra=None, author_url=None):
     if not isinstance(url, str) or not url.strip():
         return None  # callers drop records without a usable link
+    try:
+        _p = urllib.parse.urlparse(url.strip())
+        if (_p.scheme and _p.scheme not in ("http", "https")) or (_p.hostname and _denied(_p.hostname)):
+            return None  # no odd schemes and no deny-listed sites, even as a link
+    except ValueError:
+        return None
     iid = hashlib.sha1(url.encode()).hexdigest()[:10]
     return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text, 4000), "url": url,  # prefilter matches on this, then cuts to 400
-            "ts": parse_ts(ts), **(extra or {})}
+            "ts": parse_ts(ts), "links": links_in(text),
+            "author_url": (author_url if isinstance(author_url, str) and re.fullmatch(r"https://news\.ycombinator\.com/user\?id=[\w-]{1,40}", author_url) else safe_url(author_url)),
+            **(extra or {})}
 
 
 # ---- local state: seen history (URL hashes only, no content) ----

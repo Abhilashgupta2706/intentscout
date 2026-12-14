@@ -1,6 +1,6 @@
 # IntentScout
 
-Free, read-only helper for Claude. Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a quote and a link.
+Free, read-only helper for Claude. **Best today for remote and tech jobs; the other searches are experimental.** **Exact** = the post clearly says what you asked for. **Might be it** = related, so check it yourself. Links only point to public posts; IntentScout never opens them for you or contacts anyone. Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a short brief, a quote and reference links (the post, the poster's profile on the same site, and any links they wrote in the post). The brief uses only what the post itself says; nothing is looked up on other sites.
 
 Start with one of these (or just type "help"):
 - **Find clients**: "find clients for my web design studio" (experimental)
@@ -43,3 +43,6 @@ Follow each source's terms and privacy law for anything you do with results. See
 
 ## Develop
 From the repository root: `python3 -I -m unittest discover tests` (offline). Live check: `python3 skills/intentscout/scripts/run_search.py spec.json`. Quality check: `python3 tests/eval/precision.py labels.json`.
+
+
+Note: `search_spec.json`, `candidates.json` and `ranked.json` are temporary working files and are safe to delete.

@@ -63,7 +63,7 @@ class Adapters(unittest.TestCase):
         self.patch(lambda u, *a, **k: json.dumps({"hits": [{"objectID": "1", "title": "Ask HN: invoice reminders?", "created_at_i": 5}]}))
         self.assertEqual(sources.hn_search(["invoice"], 30)[0]["ts"], 5)
     def test_reddit_one_blocked_sub_does_not_kill_others(self):
-        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Need dev</title><link href="https://www.reddit.com/r/x/1"/><updated>2023-11-14T22:13:20Z</updated><content>hire</content></entry></feed>'
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>[FOR HIRE] Need dev</title><link href="https://www.reddit.com/r/x/1"/><updated>2023-11-14T22:13:20Z</updated><content>hire</content></entry></feed>'
         def fake(u, *a, **k):
             if "/r/blocked/" in u: raise core.Blocked("blocked")
             return xml
@@ -191,7 +191,7 @@ class Round1Fixes(unittest.TestCase):
         self.patch(fake)
         self.assertEqual(len(sources.job_feeds(["x"], 30)), 2)
     def test_reddit_entry_without_link(self):
-        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>no link</title></entry><entry><title>ok</title><link href="https://www.reddit.com/r/x/1"/></entry></feed>'
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>no link</title></entry><entry><title>[FOR HIRE] ok</title><link href="https://www.reddit.com/r/x/1"/></entry></feed>'
         self.patch(lambda u, *a, **k: xml)
         self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire")), 1)
     def test_blocked_second_query_keeps_first_results(self):
@@ -214,8 +214,8 @@ class Round1Fixes(unittest.TestCase):
         for bad in ({"max_items": "abc"}, {"queries": [1]}, {"queries": [" "]}, {"recency_days": "x"}, {"max_items": 1e999}, {"sources": [1]}):
             spec = {"intent": "x", "preset": "jobs", "queries": ["a"], **bad}
             with self.assertRaises(SystemExit): run_search.validate(spec)
-        spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": -5}
-        run_search.validate(spec); self.assertEqual(spec["max_items"], 1)
+        for bad in (-5, 0, True):
+            with self.assertRaises(SystemExit): run_search.validate({"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": bad})
         spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": None, "recency_days": None, "nice": None, "must": "remote"}
         run_search.validate(spec); self.assertEqual((spec["max_items"], spec["must"], spec["nice"]), (30, ["remote"], []))
         self.assertNotIn("recency_days", spec)
@@ -310,7 +310,7 @@ class HiringWork(unittest.TestCase):
     def test_no_github_people_source(self):
         self.assertNotIn("github_people", sources.REGISTRY)
         with open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json"), encoding="utf-8") as f: d = json.load(f)
-        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire"])
+        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire|offer"])
 
 
 class PanelFindings(unittest.TestCase):
@@ -358,5 +358,32 @@ class FinalReview(unittest.TestCase):
         self.assertEqual(route("anyone hiring?")["others"], [])
         self.assertEqual(route("i want to hire me a developer")["preset"], "hiring")
         self.assertEqual(route("i have no job")["topic"], "")
+
+class ReferenceLinks(unittest.TestCase):
+    def test_links_and_author(self):
+        raw = 'Dev here. <a href="https://myfolio.dev/me">x</a> and https://linkedin.com/in/x and mail a@b.co'
+        it = core.item("hn", "t", raw, "https://news.ycombinator.com/item?id=1", None, None, "https://news.ycombinator.com/user?id=bob")
+        self.assertEqual(it["links"], ["https://myfolio.dev/me"])
+        self.assertEqual(it["author_url"], "https://news.ycombinator.com/user?id=bob")
+        self.assertNotIn("a@b.co", it["text"])
+        self.assertIsNone(core.item("hn", "t", "x", "https://a.b/c", None, None, "javascript:alert(1)")["author_url"])
+        for bad in ("https://linkedin.com./in/x", "https://lnkd.in/a", "http://a.com", "https://192.168.1.1/a", "https://u:p@evil.com/x"):
+            self.assertIsNone(core.safe_url(bad), bad)
+        self.assertEqual(core.safe_url("https://example.com/p?email=a@b.com#f"), "https://example.com/p")
+        self.assertEqual(core.links_in('<a href="https://www.reddit.com/user/x">u</a> https://myfolio.dev/me'), ["https://myfolio.dev/me"])
+        self.assertEqual(route("get hired as nurse")["preset"], "jobs")
+        for bad in ("https://wa.me/919876543210", "https://t.me/bob", "https://lnkd.in\\.evil.com/x", "https://%6cnkd.in/x", "https://a.com/x y", "https://a.com/\u202ejpg", "https://a.com/call/9876543210"):
+            self.assertIsNone(core.safe_url(bad), bad)
+    def test_hiring_sources_locked_and_forhire_filter(self):
+        import inspect
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>[HIRING] Need dev</title><link href="https://www.reddit.com/r/x/1"/></entry><entry><title>[FOR HIRE] Dev</title><link href="https://www.reddit.com/r/x/2"/></entry></feed>'
+        orig = sources.get; sources.get = lambda u, *a, **k: xml
+        try:
+            self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire")), 2)
+            self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire|offer")), 1)
+        finally: sources.get = orig
+        for bad in ("https://example.com/john.doe%40gmail.com", "https://example.com/+1-555-123-4567", "https://zoom.us/j/1", "https://linktr.ee/bob"):
+            self.assertIsNone(core.safe_url(bad), bad)
+        self.assertIn('spec["preset"] == "hiring"', inspect.getsource(run_search))
 
 if __name__ == "__main__": unittest.main()

@@ -26,7 +26,10 @@ def validate(spec):
     for key, default in (("max_items", 30), ("recency_days", None)):
         if key in spec or default is not None:
             lo, hi = (1, 50) if key == "max_items" else (1, 365)
-            try: spec[key] = max(lo, min(int(spec.get(key, default)), hi))
+            v = spec.get(key, default)
+            if isinstance(v, bool) or (isinstance(v, (int, float)) and v < 1):
+                raise SystemExit(f"{key} must be a whole number of at least 1")
+            try: spec[key] = max(lo, min(int(v), hi))
             except (TypeError, ValueError, OverflowError): raise SystemExit(f"{key} must be a whole number")
     src = spec.get("sources", [])
     if not isinstance(src, list) or not all(isinstance(x, str) for x in src): raise SystemExit("sources must be a list of names")
@@ -51,6 +54,7 @@ def main(argv):
         preset = json.load(f)
     days = int(spec.get("recency_days") or preset["recency_days"])
     sources = spec.get("sources") or preset["sources"]
+    if spec["preset"] == "hiring": sources = [x for x in sources if x in preset["sources"]] or preset["sources"]  # the hiring rule is enforced in code
     unknown = [x for x in sources if x.partition(":")[0] not in REGISTRY]
     if unknown: raise SystemExit("unknown source: " + ", ".join(unknown) + ". Known: " + ", ".join(sorted(REGISTRY)))
     if "--dry-run" in argv:
@@ -79,6 +83,8 @@ def main(argv):
     note = None
     if status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
         note = "Every source was blocked or unreachable, so nothing could be searched. Try again later or from a home connection."
+    elif not out and fresh:
+        note = f"All {fresh} matches were already shown to you before. Run with --forget to see them again, or try new words."
     elif not out:
         note = ("Nothing fresh found. Try broader words, a longer time window, or run again later. "
                 f"Example: {EXAMPLE.get(spec['preset'], EXAMPLE['selling'])}.")
