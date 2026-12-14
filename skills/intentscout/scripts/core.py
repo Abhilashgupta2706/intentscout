@@ -1,0 +1,186 @@
+"""Shared safe helpers: allowlisted GET-only HTTP, deny-list, rate limiting, cache, sanitising, state. Stdlib only."""
+import calendar, datetime, email.utils, hashlib, html, json, os, re, shutil, time, urllib.error, urllib.parse, urllib.request
+
+UA = "intentscout/0.2 (open-source read-only research tool)"
+ALLOWED_HOSTS = {
+    "hn.algolia.com", "api.github.com", "www.reddit.com", "weworkremotely.com", "remotive.com",
+    "www.arbeitnow.com", "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com",
+}
+# Never requested, ever, even if someone adds them to the allowlist by mistake.
+DENY_DOMAINS = ("linkedin.com", "x.com", "twitter.com", "indeed.com", "glassdoor.com", "upwork.com", "fiverr.com")
+MIN_INTERVAL = {"www.reddit.com": 2.0, "api.github.com": 2.0}
+DEFAULT_INTERVAL = 0.5
+HOME = os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout")
+CACHE_DIR = os.path.join(HOME, "cache")
+CACHE_TTL = 3600
+MAX_BYTES = 12_000_000
+_last = {}
+WARNINGS = []
+
+
+class Blocked(Exception):
+    pass
+
+
+def warn(msg):
+    WARNINGS.append(msg)
+
+
+def _denied(host):
+    return any(host == d or host.endswith("." + d) for d in DENY_DOMAINS)
+
+
+def _check(url):
+    parts = urllib.parse.urlparse(url)
+    host = parts.hostname or ""
+    if _denied(host):
+        raise Blocked(f"{host} is never requested (deny-list)")
+    if host not in ALLOWED_HOSTS:
+        raise Blocked(f"{host} is not on the allowlist")
+    if parts.scheme != "https":
+        raise Blocked("https only")
+    return host
+
+
+class _Redirect(urllib.request.HTTPRedirectHandler):
+    """A redirect must pass the same host check, and never carries our token to another host."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        host = _check(newurl)
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new and host != urllib.parse.urlparse(req.full_url).hostname:
+            new.remove_header("Authorization")
+        return new
+
+
+_opener = urllib.request.build_opener(_Redirect)
+
+
+def get(url, headers=None, timeout=15, use_cache=True):
+    """GET only, allowlisted hosts only, deny-list enforced. Returns body text. Raises Blocked."""
+    host = _check(url)
+    key = os.path.join(CACHE_DIR, hashlib.sha256(url.encode()).hexdigest())
+    if use_cache and os.path.exists(key) and time.time() - os.path.getmtime(key) < CACHE_TTL:
+        with open(key, encoding="utf-8") as f:
+            return f.read()
+    wait = MIN_INTERVAL.get(host, DEFAULT_INTERVAL) - (time.time() - _last.get(host, 0))
+    if wait > 0:
+        time.sleep(wait)
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})}, method="GET")
+    try:
+        with _opener.open(req, timeout=timeout) as r:
+            raw = r.read(MAX_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 429):
+            raise Blocked(f"{host} blocked or rate-limited us (HTTP {e.code})")
+        raise Blocked(f"{host} returned HTTP {e.code}")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise Blocked(f"could not reach {host} (network blocked or offline)")
+    finally:
+        _last[host] = time.time()
+    if len(raw) > MAX_BYTES:
+        raise Blocked(f"{host} sent too much data")
+    body = raw.decode("utf-8", "replace")
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(key, "w", encoding="utf-8") as f:
+        f.write(body)
+    return body
+
+
+_TAG = re.compile(r"<[^>]+>")
+_URL = re.compile(r"https?://\S+")
+_ZW = re.compile("[​-‏⁠﻿]")
+_WS = re.compile(r"\s+")
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+")
+_PHONE = re.compile(r"\+?\(?\d[\d\s().-]{8,}\d")
+
+
+_BYLINE = re.compile(r"submitted by\s+/u/\S+")
+
+
+def _no_phone(m):
+    s = m.group()
+    if re.fullmatch(r"\d{2,4}000\s*-\s*\d{2,4}000", s) or re.match(r"\d{4}-\d\d-\d\d", s):
+        return s  # salary range or date
+    return "[phone removed]" if sum(ch.isdigit() for ch in s) >= 10 else s
+
+
+def clean(text, limit=400):
+    """Strip HTML, zero-width chars, URLs, emails and phone numbers; collapse space; truncate. Scraped text is data only."""
+    t = _TAG.sub(" ", html.unescape(text or ""))
+    t = _ZW.sub("", t)
+    t = _URL.sub("", t)
+    t = _EMAIL.sub("[email removed]", t)
+    t = _PHONE.sub(_no_phone, t)
+    t = _BYLINE.sub("", t)
+    return _WS.sub(" ", t).strip()[:limit]
+
+
+def parse_ts(v):
+    """Epoch seconds from epoch (s or ms), ISO-8601 or RFC-822. None if unknown."""
+    if v is None or v == "":
+        return None
+    if isinstance(v, (int, float)):
+        return int(v / 1000) if v > 1e11 else int(v)
+    s = str(v).strip()
+    if s.isdigit():
+        return parse_ts(int(s))
+    try:
+        return calendar.timegm(datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).utctimetuple())
+    except ValueError:
+        pass
+    try:
+        return int(email.utils.parsedate_to_datetime(s).timestamp())
+    except (TypeError, ValueError):
+        return None
+
+
+def item(source, title, text, url, ts=None, extra=None):
+    iid = hashlib.sha1(url.encode()).hexdigest()[:10]
+    return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text), "url": url,
+            "ts": parse_ts(ts), **(extra or {})}
+
+
+# ---- local state: seen history (URL hashes only, no content) ----
+def _seen_path():
+    return os.path.join(HOME, "seen.json")
+
+
+def load_seen():
+    try:
+        with open(_seen_path()) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_seen(seen, keep_days=30):
+    cutoff = time.time() - keep_days * 86400
+    seen = {k: v for k, v in seen.items() if v >= cutoff}
+    os.makedirs(HOME, exist_ok=True)
+    with open(_seen_path(), "w") as f:
+        json.dump(seen, f)
+
+
+def url_hash(url):
+    return hashlib.sha256(url.encode()).hexdigest()[:16]
+
+
+def purge_cache():
+    """Cached pages hold other people's posts: delete them once stale."""
+    try:
+        for name in os.listdir(CACHE_DIR):
+            p = os.path.join(CACHE_DIR, name)
+            if time.time() - os.path.getmtime(p) >= CACHE_TTL:
+                os.remove(p)
+    except OSError:
+        pass
+
+
+def forget():
+    had = os.path.exists(CACHE_DIR)
+    shutil.rmtree(CACHE_DIR, ignore_errors=True)
+    try:
+        os.remove(_seen_path())
+        return True
+    except OSError:
+        return had

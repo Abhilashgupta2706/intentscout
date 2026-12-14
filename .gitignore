@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+# run files hold other people's posts
+search_spec.json
+candidates.json
+ranked.json

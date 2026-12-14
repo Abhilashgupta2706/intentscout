@@ -1,0 +1,1 @@
+{"name":"generic","label":"Other","sources":["hn_search","github_repos"],"recency_days":90,"stable":false,"experimental":true,"rubric":"exact = fully matches the stated need. maybe = partly matches; state what is missing. Say plainly if nothing good was found."}

@@ -1,0 +1,5 @@
+{
+  "name": "intentscout",
+  "owner": {"name": "intentscout contributors"},
+  "plugins": [{"name": "intentscout", "source": "./", "description": "Read-only intent finder across public sources."}]
+}
