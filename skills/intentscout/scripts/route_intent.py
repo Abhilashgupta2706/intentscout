@@ -40,7 +40,7 @@ RULES = [
               r"\bavailable\s+(for\s+hire|for\s+work)\b", r"\b(i'?m|i\s+am)\s+(a|an)\s+(freelance\s+)?\w+\s+looking\s+for\s+(work|a\s+job|jobs|gigs)\b"]),
     ("hiring", [r"\b(i|we)\s+(need|want|have)\s+to\s+hire\b(?!\s+me\b(?!\s+(?:a|an|some)\b))", r"\bhire\s+(a|an|some|people|someone|workers?|employees?)\b",
                 rf"\bhire\s+(?!me\b)(?:\w+\s+){{0,2}}{ROLE}\b",
-                rf"\b(find|need|want|looking\s+for|searching\s+for|get)\s+(?!(?:work|jobs?|gigs?|contracts?|clients?|customers?)\b)(a\s+|an\s+|some\s+)?(?!(?:work|jobs?|gigs?)\b)(\w+\s+){{0,2}}{ROLE}\b(?!\s+(jobs?|work|gigs?|roles?|positions?))",
+                rf"\b(find|need|want|looking\s+for|searching\s+for|get)\s+(?!(?:work|jobs?|gigs?|contracts?|clients?|customers?|hired)\b)(a\s+|an\s+|some\s+)?(?!(?:work|jobs?|gigs?)\b)(\w+\s+){{0,2}}{ROLE}\b(?!\s+(jobs?|work|gigs?|roles?|positions?))",
                 r"\b(looking|searching)\s+(for|to)\s+.*\bto\s+hire\b", r"\bto\s+hire\b(?!\s+me\b(?!\s+(?:a|an|some)\b))", r"\bwe\s+are\s+hiring\b", r"\brecruit(ing)?\b", r"(?<!anyone )\bhiring\b(?!\s+me\b(?!\s+(?:a|an|some)\b))",
                 rf"\b{ROLE}\s+(chahiye|needed|wanted|required)\b"]),
     ("jobs", [r"\b(find|get|need|want|looking\s+for|searching\s+for)\s+(a\s+|some\s+)?(remote\s+|freelance\s+)?(jobs?|work|gigs?|contracts?|roles?)\b",

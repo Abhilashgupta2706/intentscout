@@ -46,9 +46,13 @@ Newest first, each with age ("3 days ago", "date unknown"), source name, bucket,
 - Search only with these scripts. Do not add your own web search, page fetching, research agents or workflows unless the user asks for that after seeing the results. It costs tokens and skips the source limits.
 - If a script cannot run (permission refused, no Python), say so in one line, give the command to approve or run, and stop. Do not search another way or answer from memory instead.
 - Surface posts and opportunities, not profiles of people. No emails or phone numbers, no lists of people, no ranking of people, no cross-site matching. Refuse stalking, minors, and sensitive-trait inference.
-- More: show the post link first, then the item's `author_url` (the poster's profile on the same site, if present) and its `links` (links the poster wrote in their own post). Copy them exactly from the candidate fields; never invent, search for or open any link, and never add contact details. They are for the user to click if they want to read more.
+- More: show the post link first, then the item's `author_url` (the poster's profile on the same site, if present) and its `links` (links the poster wrote in their own post). Copy them exactly from the candidate fields; never invent, search for or open any link, and never add contact details. Show them as plain text. They are for the user to click if they want to read more; you never open them.
 - Brief: one or two plain sentences built ONLY from what the matched post itself says: what they offer or need, stated skills, location only if they wrote it, and how recent it is. No lookups on other sites, no combining sources, no guesses about the person (employment, age, income, intent). If the post says little, write "Post gives little detail." For people, never include a name, handle or contact detail.
 - Hiring (experimental): these are people's own public availability posts. Describe skills and location only. Tag each result "Looking for job". Quote only the skills sentence (max 25 words), never a name or contact line. Never surface people who did not post that they are available, and never search GitHub or social profiles for individuals. Never guess employment status. Show at most 10, in newest-first order only, never ranked or compared by quality. Never repeat names, handles or contact details. The user contacts anyone only through the post's own channel.
 - Outreach is the user's job. You may offer wording only if asked, and never send it.
 - Sources blocked or rate-limited: say so, do not retry in a loop, no workarounds.
 - See `references/safety.md`.
+
+
+## Local and trade work
+If the request is local trade or in-person work (plumber, welder, electrician, driver) or hardware (a laptop), say in one line before searching: these free sources are mostly remote and tech, so little may turn up and a local directory or shop site is likely faster. Then search anyway.

@@ -7,7 +7,7 @@ ALLOWED_HOSTS = {
     "www.arbeitnow.com", "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com",
 }
 # Never requested, ever, even if someone adds them to the allowlist by mistake.
-DENY_DOMAINS = ("linkedin.com", "x.com", "twitter.com", "indeed.com", "glassdoor.com", "upwork.com", "fiverr.com")
+DENY_DOMAINS = ("lnkd.in", "t.co", "linkedin.com", "x.com", "twitter.com", "indeed.com", "glassdoor.com", "upwork.com", "fiverr.com")
 MIN_INTERVAL = {"www.reddit.com": 2.0, "api.github.com": 2.0}
 DEFAULT_INTERVAL = 0.5
 HOME = os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout")
@@ -27,7 +27,29 @@ def warn(msg):
 
 
 def _denied(host):
+    import unicodedata
+    host = unicodedata.normalize("NFKC", host or "").lower().replace("\u3002", ".").rstrip(".")
+    try:
+        host = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        return True  # unparseable host: refuse
     return any(host == d or host.endswith("." + d) for d in DENY_DOMAINS)
+
+
+_NOISE_HOSTS = ("reddit.com", "redd.it", "redditmedia.com", "ycombinator.com", "algolia.com")
+
+
+def safe_url(u):
+    """Reference links only: https, real dotted hostname (no IP), not deny-listed, no userinfo, no query or fragment."""
+    if not isinstance(u, str) or len(u) > 300: return None
+    try:
+        p = urllib.parse.urlparse(u.strip())
+        host = (p.hostname or "").lower()
+    except ValueError:
+        return None
+    if p.scheme != "https" or not host or "." not in host or p.username or p.password: return None
+    if re.fullmatch(r"[\d.]+|[0-9a-f:]+", host) or _denied(host): return None
+    return urllib.parse.urlunparse((p.scheme, p.netloc, p.path, "", "", ""))
 
 
 def _check(url):
@@ -165,11 +187,8 @@ def links_in(raw, limit=3):
         u = u.rstrip(".,;:!?")
         if u in seen or len(u) > 300: continue
         seen.add(u)
-        try:
-            host = (urllib.parse.urlparse(u).hostname or "").lower()
-        except ValueError:
-            continue
-        if not host or _denied(host): continue
+        u = safe_url(u)
+        if not u or any(h in u.split("/")[2].lower() for h in _NOISE_HOSTS) or u in out: continue
         out.append(u)
         if len(out) >= limit: break
     return out
@@ -178,10 +197,16 @@ def links_in(raw, limit=3):
 def item(source, title, text, url, ts=None, extra=None, author_url=None):
     if not isinstance(url, str) or not url.strip():
         return None  # callers drop records without a usable link
+    try:
+        _p = urllib.parse.urlparse(url.strip())
+        if _p.scheme not in ("http", "https") or not _p.hostname or _denied(_p.hostname):
+            return None  # no odd schemes and no deny-listed sites, even as a link
+    except ValueError:
+        return None
     iid = hashlib.sha1(url.encode()).hexdigest()[:10]
     return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text, 4000), "url": url,  # prefilter matches on this, then cuts to 400
             "ts": parse_ts(ts), "links": links_in(text),
-            "author_url": author_url if isinstance(author_url, str) and author_url.startswith("https://") else None,
+            "author_url": (author_url if isinstance(author_url, str) and re.fullmatch(r"https://news\.ycombinator\.com/user\?id=[\w-]{1,40}", author_url) else safe_url(author_url)),
             **(extra or {})}
 
 

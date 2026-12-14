@@ -214,8 +214,8 @@ class Round1Fixes(unittest.TestCase):
         for bad in ({"max_items": "abc"}, {"queries": [1]}, {"queries": [" "]}, {"recency_days": "x"}, {"max_items": 1e999}, {"sources": [1]}):
             spec = {"intent": "x", "preset": "jobs", "queries": ["a"], **bad}
             with self.assertRaises(SystemExit): run_search.validate(spec)
-        spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": -5}
-        run_search.validate(spec); self.assertEqual(spec["max_items"], 1)
+        for bad in (-5, 0, True):
+            with self.assertRaises(SystemExit): run_search.validate({"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": bad})
         spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": None, "recency_days": None, "nice": None, "must": "remote"}
         run_search.validate(spec); self.assertEqual((spec["max_items"], spec["must"], spec["nice"]), (30, ["remote"], []))
         self.assertNotIn("recency_days", spec)
@@ -367,5 +367,10 @@ class ReferenceLinks(unittest.TestCase):
         self.assertEqual(it["author_url"], "https://news.ycombinator.com/user?id=bob")
         self.assertNotIn("a@b.co", it["text"])
         self.assertIsNone(core.item("hn", "t", "x", "https://a.b/c", None, None, "javascript:alert(1)")["author_url"])
+        for bad in ("https://linkedin.com./in/x", "https://lnkd.in/a", "http://a.com", "https://192.168.1.1/a", "https://u:p@evil.com/x"):
+            self.assertIsNone(core.safe_url(bad), bad)
+        self.assertEqual(core.safe_url("https://example.com/p?email=a@b.com#f"), "https://example.com/p")
+        self.assertEqual(core.links_in('<a href="https://www.reddit.com/user/x">u</a> https://myfolio.dev/me'), ["https://myfolio.dev/me"])
+        self.assertEqual(route("get hired as nurse")["preset"], "jobs")
 
 if __name__ == "__main__": unittest.main()
