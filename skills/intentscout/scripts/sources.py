@@ -1,29 +1,56 @@
 """Source adapters. Each takes (queries, recency_days, arg) and returns items.
-Raise core.Blocked only if the whole source is unusable; partial failures use core.warn()."""
+Raise core.Blocked only if the whole source is unusable; partial failures use core.warn().
+A bad record or a blocked query never throws away what was already collected."""
 import json, os, time, urllib.parse, xml.etree.ElementTree as ET
 from core import get, item, Blocked, warn
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+BAD = (KeyError, TypeError, AttributeError, ValueError, IndexError)
 
 def _since(days): return int(time.time()) - days * 86400
 def _q(s): return urllib.parse.quote_plus(s)
+def _slug(s): return urllib.parse.quote(str(s), safe="")
+
+def _add(out, *args, **kw):
+    it = item(*args, **kw)
+    if it: out.append(it)
+
+def _json(url, headers=None):
+    try:
+        return json.loads(get(url, headers))
+    except ValueError:
+        raise Blocked("sent something unreadable")
+
+def _each_query(name, queries, fn):
+    """Run fn(query) for each query; a block on one stops the rest but keeps earlier results."""
+    out, blocked = [], None
+    for q in queries:
+        try:
+            out += fn(q)
+        except Blocked as e:
+            blocked = e; break
+    if blocked and not out: raise blocked
+    if blocked: warn(f"{name} stopped early: {blocked}")
+    return out
 
 def hn_search(queries, days, arg=None):
-    out = []
-    for q in queries:
+    def one(q):
+        out = []
         url = f"https://hn.algolia.com/api/v1/search_by_date?query={_q(q)}&tags=(story,comment)&hitsPerPage=30&numericFilters=created_at_i>{_since(days)}"
-        for h in json.loads(get(url)).get("hits", []):
-            out.append(item("hn", h.get("title") or h.get("story_title") or "HN comment",
-                            h.get("comment_text") or h.get("story_text") or "",
-                            f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i")))
-    return out
+        for h in (_json(url).get("hits") or []):
+            try:
+                _add(out, "hn", h.get("title") or h.get("story_title") or "HN comment",
+                     h.get("comment_text") or h.get("story_text") or "",
+                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"))
+            except BAD: continue
+        return out
+    return _each_query("Hacker News", queries, one)
 
 def _hn_thread(title_part):
     """Newest 'Ask HN' monthly thread by the whoishiring account whose title contains title_part."""
-    t = json.loads(get("https://hn.algolia.com/api/v1/search_by_date?query=" + _q(title_part) +
-                       "&tags=story,author_whoishiring&hitsPerPage=10"))
-    for h in t.get("hits", []):
-        if title_part.lower() in (h.get("title") or "").lower():
+    t = _json("https://hn.algolia.com/api/v1/search_by_date?query=" + _q(title_part) + "&tags=story,author_whoishiring&hitsPerPage=10")
+    for h in t.get("hits") or []:
+        if title_part.lower() in (h.get("title") or "").lower() and h.get("objectID"):
             return h
     return None
 
@@ -32,15 +59,18 @@ def _hn_thread_comments(title_part, label, queries):
     if not story:
         warn(f"Could not find the latest Hacker News thread '{title_part}'.")
         return []
-    out = []
-    for q in queries:
+    def one(q):
+        out = []
         url = f"https://hn.algolia.com/api/v1/search_by_date?query={_q(q)}&tags=comment,story_{story['objectID']}&hitsPerPage=30"
-        for h in json.loads(get(url)).get("hits", []):
-            if str(h.get("parent_id")) != str(story["objectID"]):
-                continue  # replies are chatter, not posts
-            out.append(item(label, story.get("title", label), h.get("comment_text", ""),
-                            f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i")))
-    return out
+        for h in (_json(url).get("hits") or []):
+            try:
+                if str(h.get("parent_id")) != str(story["objectID"]):
+                    continue  # replies are chatter, not posts
+                _add(out, label, story.get("title", label), h.get("comment_text", ""),
+                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"))
+            except BAD: continue
+        return out
+    return _each_query("Hacker News", queries, one)
 
 def hn_hiring(queries, days, arg=None):
     # Job seekers often post in the hiring thread by mistake.
@@ -57,22 +87,25 @@ def _gh_headers():
     return h
 
 def github_repos(queries, days, arg=None):
-    out = []
-    for q in queries:
-        d = json.loads(get(f"https://api.github.com/search/repositories?q={_q(q)}&sort=stars&per_page=15", _gh_headers()))
-        for r in d.get("items", []):
-            out.append(item("github", r["full_name"], r.get("description") or "", r["html_url"], r.get("pushed_at"),
-                            {"stars": r.get("stargazers_count"), "license": (r.get("license") or {}).get("spdx_id"),
-                             "dead_repo": bool(r.get("archived"))}))
-    return out
+    def one(q):
+        out = []
+        for r in _json(f"https://api.github.com/search/repositories?q={_q(q)}&sort=stars&per_page=15", _gh_headers()).get("items") or []:
+            try:
+                _add(out, "github", r["full_name"], r.get("description") or "", r["html_url"], r.get("pushed_at"),
+                     {"stars": r.get("stargazers_count"), "license": (r.get("license") or {}).get("spdx_id"),
+                      "dead_repo": bool(r.get("archived"))})
+            except BAD: continue
+        return out
+    return _each_query("GitHub", queries, one)
 
 def reddit_rss(queries, days, arg="all"):
     """One blocked subreddit never kills the others."""
     out, ns, blocked = [], {"a": "http://www.w3.org/2005/Atom"}, []
-    for sub in (arg or "all").split("+"):
+    subs = [s for s in (arg or "all").split("+") if s]
+    for sub in subs:
         for q in queries:
             url = (f"https://www.reddit.com/search.rss?q={_q(q)}&sort=new&t=month" if sub == "all"
-                   else f"https://www.reddit.com/r/{sub}/search.rss?q={_q(q)}&restrict_sr=1&sort=new&t=month")
+                   else f"https://www.reddit.com/r/{_slug(sub)}/search.rss?q={_q(q)}&restrict_sr=1&sort=new&t=month")
             try:
                 root = ET.fromstring(get(url))
             except Blocked:
@@ -80,59 +113,77 @@ def reddit_rss(queries, days, arg="all"):
             except ET.ParseError:
                 continue
             for e in root.findall("a:entry", ns):
-                out.append(item("reddit", e.findtext("a:title", "", ns), e.findtext("a:content", "", ns),
-                                e.find("a:link", ns).get("href"), e.findtext("a:updated", None, ns)))
+                link = e.find("a:link", ns)
+                if link is None: continue
+                _add(out, "reddit", e.findtext("a:title", "", ns), e.findtext("a:content", "", ns),
+                     link.get("href"), e.findtext("a:updated", None, ns))
     if blocked:
         warn("Reddit blocked us for: " + ", ".join(sorted(set(blocked))) + " (skipped). Try again later or from a home connection.")
-    if not out and blocked and len(blocked) == len((arg or "all").split("+")):
+    if not out and blocked and len(blocked) == len(subs):
         raise Blocked("Reddit blocked all requests")
     return out
 
 def job_feeds(queries, days, arg=None):
     out, ok = [], 0
+    def title(j): return f"{j['title']} @ {j.get('company_name') or 'unknown'}"
     try:
-        for j in json.loads(get(f"https://remotive.com/api/remote-jobs?search={_q(queries[0])}&limit=30")).get("jobs", []):
-            out.append(item("remotive", f"{j['title']} @ {j['company_name']}", j.get("description", ""), j["url"], j.get("publication_date")))
+        for j in _json(f"https://remotive.com/api/remote-jobs?search={_q(queries[0])}&limit=30").get("jobs") or []:
+            try: _add(out, "remotive", title(j), j.get("description", ""), j.get("url"), j.get("publication_date"))
+            except BAD: continue
         ok += 1
-    except (Blocked, ValueError, KeyError) as e: warn(f"Remotive skipped: {e}")
+    except Blocked as e: warn(f"Remotive skipped: {e}")
     try:
-        for j in json.loads(get("https://www.arbeitnow.com/api/job-board-api")).get("data", []):
-            out.append(item("arbeitnow", f"{j['title']} @ {j['company_name']}", j.get("description", ""), j["url"], j.get("created_at")))
+        for j in _json("https://www.arbeitnow.com/api/job-board-api").get("data") or []:
+            try: _add(out, "arbeitnow", title(j), j.get("description", ""), j.get("url"), j.get("created_at"))
+            except BAD: continue
         ok += 1
-    except (Blocked, ValueError, KeyError) as e: warn(f"Arbeitnow skipped: {e}")
+    except Blocked as e: warn(f"Arbeitnow skipped: {e}")
     try:
         root = ET.fromstring(get("https://weworkremotely.com/remote-jobs.rss"))
         for it in root.iter("item"):
-            out.append(item("weworkremotely", it.findtext("title", ""), it.findtext("description", ""), it.findtext("link", ""), it.findtext("pubDate")))
+            _add(out, "weworkremotely", it.findtext("title", ""), it.findtext("description", ""), it.findtext("link", ""), it.findtext("pubDate"))
         ok += 1
     except Blocked as e: warn(f"We Work Remotely skipped: {e}")
     except ET.ParseError: warn("We Work Remotely feed could not be read.")
     if not ok: raise Blocked("all job feeds failed")
     return out
 
+def _user_slugs(slugs):
+    extra = os.path.join(os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout"), "ats_slugs.json")
+    if not os.path.exists(extra): return
+    try:
+        with open(extra, encoding="utf-8-sig") as f: mine = json.load(f)
+        for k, v in mine.items():
+            if isinstance(v, list): slugs.setdefault(k, []).extend(str(x) for x in v)
+            else: warn(f"Your ats_slugs.json entry '{k}' must be a list (ignored).")
+    except (ValueError, OSError, AttributeError):
+        warn("Your ~/.intentscout/ats_slugs.json could not be read (ignored).")
+
 def ats_boards(queries, days, arg=None):
     """Public job-board JSON of companies in data/ats_slugs.json (user may add their own). Each slug fails alone."""
-    slugs = json.load(open(os.path.join(DATA, "ats_slugs.json"), encoding="utf-8-sig"))
-    extra = os.path.join(os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout"), "ats_slugs.json")
-    if os.path.exists(extra):
-        for k, v in json.load(open(extra, encoding="utf-8-sig")).items(): slugs.setdefault(k, []).extend(v)
+    with open(os.path.join(DATA, "ats_slugs.json"), encoding="utf-8-sig") as f: slugs = json.load(f)
+    _user_slugs(slugs)
     out, bad = [], []
+    def loc(j): return (j.get("location") or {}).get("name", "") if isinstance(j.get("location"), dict) else str(j.get("location") or "")
     for slug in slugs.get("greenhouse", []):
         try:
-            for j in json.loads(get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs")).get("jobs", []):
-                out.append(item("greenhouse", f"{j['title']} @ {slug}", j.get("location", {}).get("name", ""), j["absolute_url"], j.get("updated_at")))
-        except (Blocked, ValueError): bad.append(slug)
+            for j in _json(f"https://boards-api.greenhouse.io/v1/boards/{_slug(slug)}/jobs").get("jobs") or []:
+                try: _add(out, "greenhouse", f"{j['title']} @ {slug}", loc(j), j.get("absolute_url"), j.get("updated_at"))
+                except BAD: continue
+        except (Blocked, *BAD): bad.append(slug)
     for slug in slugs.get("lever", []):
         try:
-            for j in json.loads(get(f"https://api.lever.co/v0/postings/{slug}?mode=json")):
-                out.append(item("lever", f"{j['text']} @ {slug}", j.get("descriptionPlain", ""), j["hostedUrl"], j.get("createdAt")))
-        except (Blocked, ValueError): bad.append(slug)
+            for j in _json(f"https://api.lever.co/v0/postings/{_slug(slug)}?mode=json"):
+                try: _add(out, "lever", f"{j['text']} @ {slug}", j.get("descriptionPlain", ""), j.get("hostedUrl"), j.get("createdAt"))
+                except BAD: continue
+        except (Blocked, *BAD): bad.append(slug)
     for slug in slugs.get("ashby", []):
         try:
-            for j in json.loads(get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}")).get("jobs", []):
-                out.append(item("ashby", f"{j['title']} @ {slug}", j.get("descriptionPlain", ""), j["jobUrl"], j.get("publishedAt")))
-        except (Blocked, ValueError): bad.append(slug)
-    if bad: warn(f"{len(bad)} company job boards did not answer (skipped).")
+            for j in _json(f"https://api.ashbyhq.com/posting-api/job-board/{_slug(slug)}").get("jobs") or []:
+                try: _add(out, "ashby", f"{j['title']} @ {slug}", j.get("descriptionPlain", ""), j.get("jobUrl"), j.get("publishedAt"))
+                except BAD: continue
+        except (Blocked, *BAD): bad.append(slug)
+    if bad: warn(f"{len(bad)} company job board{'s' if len(bad) != 1 else ''} did not answer (skipped): " + ", ".join(bad[:5]) + (" and more" if len(bad) > 5 else "") + ".")
     if not out and bad: raise Blocked("no company job board answered")
     return out
 

@@ -5,20 +5,22 @@ import re, time
 STOP = {"need", "for", "looking", "the", "and", "with", "anyone", "can", "who", "you", "any", "how", "are", "that", "want", "recommend"}
 
 def _terms(strings):
-    return {w.rstrip(".") for s in strings for w in re.findall(r"[a-z0-9+#.]{3,}", s.lower())} - STOP
+    return {w.rstrip(".") for s in strings for w in re.findall(r"[\w+#.]{2,}", s.lower())} - STOP
 
 def _has_word(word, blob):
     return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", blob) is not None
 
 def prefilter(items, spec, cap, days=None, now=None):
     now = now or time.time()
-    must = [m.lower() for m in spec.get("must", [])]
-    excl = [e.lower() for e in spec.get("exclude", [])]
-    q_terms = _terms(spec["queries"] + spec.get("nice", []))
+    must = [m.lower() for m in spec.get("must", []) if isinstance(m, str) and m.strip()]
+    excl = [e.lower() for e in spec.get("exclude", []) if isinstance(e, str) and e.strip()]
+    nice = spec.get("nice", []); nice = [nice] if isinstance(nice, str) else [x for x in nice if isinstance(x, str)] if isinstance(nice, list) else []
+    q_terms = _terms(spec["queries"] + nice)
     seen, scored = set(), []
     for it in items:
         if it["url"] in seen: continue
         seen.add(it["url"])
+        if it.get("ts") and it["ts"] > now + 86400: it["ts"] = None  # future date is not trustworthy
         if days and it.get("ts") and it["ts"] < now - days * 86400: continue
         blob = f"{it['title']} {it['text']}".lower()
         if any(_has_word(e, blob) for e in excl): continue

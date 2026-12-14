@@ -1,1 +1,12 @@
-{"name":"selling","label":"Find clients","sources":["hn_search","reddit_rss:smallbusiness+webdev+forhire+Entrepreneur+SaaS+startups"],"recency_days":30,"stable":false,"experimental":true,"rubric":"exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied."}
+{
+ "name": "selling",
+ "label": "Find clients",
+ "sources": [
+  "hn_search",
+  "reddit_rss:smallbusiness+webdev+forhire+Entrepreneur+SaaS+startups"
+ ],
+ "recency_days": 30,
+ "stable": false,
+ "experimental": true,
+ "rubric": "exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied."
+}

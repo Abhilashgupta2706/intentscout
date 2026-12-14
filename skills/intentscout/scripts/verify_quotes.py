@@ -2,25 +2,30 @@
 """Reject any ranked result whose quote is not literally in the candidate's text.
 Usage: verify_quotes.py CANDIDATES.json RANKED.json -> prints verified list + rejected count.
 RANKED.json: [{"id","bucket","reason","quote"}]"""
-import json, re, sys
+import json, re, sys, unicodedata
 
-def norm(s): return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", (s or "").lower())).strip()
+def norm(s): return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", unicodedata.normalize("NFKC", str(s or "")).lower())).strip()
+MIN_QUOTE = 12  # characters; a one-word quote proves nothing
 
 def verify(candidates, ranked):
-    by_id = {c["id"]: c for c in candidates}
+    by_id = {str(c["id"]): c for c in candidates}
     ok, bad = [], []
-    for r in ranked:
-        c = by_id.get(r.get("id"))
+    for r in ranked if isinstance(ranked, list) else []:
+        if not isinstance(r, dict):
+            continue
+        c = by_id.get(str(r.get("id")))
         q = norm(r.get("quote", ""))
-        if c and q and q in norm(c["title"] + " " + c["text"]):
+        q_real = re.sub(r"(email|phone) removed", "", q).strip()  # a redaction marker is not evidence
+        if c and len(q_real) >= MIN_QUOTE and len(q) >= MIN_QUOTE and q in norm(c["title"] + " " + c["text"]):
             ok.append({**r, "url": c["url"], "age_days": c.get("age_days"), "source": c["source"]})
         else:
             bad.append(r.get("id"))
     return ok, bad
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    cands = json.load(open(sys.argv[1], encoding="utf-8-sig"))
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    with open(sys.argv[1], encoding="utf-8-sig") as f: cands = json.load(f)
+    with open(sys.argv[2], encoding="utf-8-sig") as f: ranked = json.load(f)
     cands = cands.get("candidates", cands)
-    ok, bad = verify(cands, json.load(open(sys.argv[2], encoding="utf-8-sig")))
+    ok, bad = verify(cands, ranked)
     print(json.dumps({"verified": ok, "rejected_ids": bad}, ensure_ascii=False))

@@ -1,7 +1,7 @@
 """Shared safe helpers: allowlisted GET-only HTTP, deny-list, rate limiting, cache, sanitising, state. Stdlib only."""
-import calendar, datetime, email.utils, hashlib, html, json, os, re, shutil, time, urllib.error, urllib.parse, urllib.request
+import calendar, datetime, email.utils, hashlib, html, http.client, json, os, re, shutil, time, urllib.error, urllib.parse, urllib.request
 
-UA = "intentscout/0.2 (open-source read-only research tool)"
+UA = "intentscout/1.0 (open-source read-only research tool)"
 ALLOWED_HOSTS = {
     "hn.algolia.com", "api.github.com", "www.reddit.com", "weworkremotely.com", "remotive.com",
     "www.arbeitnow.com", "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com",
@@ -60,8 +60,11 @@ def get(url, headers=None, timeout=15, use_cache=True):
     host = _check(url)
     key = os.path.join(CACHE_DIR, hashlib.sha256(url.encode()).hexdigest())
     if use_cache and os.path.exists(key) and time.time() - os.path.getmtime(key) < CACHE_TTL:
-        with open(key, encoding="utf-8") as f:
-            return f.read()
+        try:
+            with open(key, encoding="utf-8") as f:
+                return f.read()
+        except (OSError, UnicodeDecodeError):
+            pass  # unreadable cache entry: fetch fresh
     wait = MIN_INTERVAL.get(host, DEFAULT_INTERVAL) - (time.time() - _last.get(host, 0))
     if wait > 0:
         time.sleep(wait)
@@ -73,24 +76,28 @@ def get(url, headers=None, timeout=15, use_cache=True):
         if e.code in (403, 429):
             raise Blocked(f"{host} blocked or rate-limited us (HTTP {e.code})")
         raise Blocked(f"{host} returned HTTP {e.code}")
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
         raise Blocked(f"could not reach {host} (network blocked or offline)")
     finally:
         _last[host] = time.time()
     if len(raw) > MAX_BYTES:
         raise Blocked(f"{host} sent too much data")
     body = raw.decode("utf-8", "replace")
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    with open(key, "w", encoding="utf-8") as f:
-        f.write(body)
+    try:
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(key, "w", encoding="utf-8") as f:
+            f.write(body)
+    except OSError:
+        pass  # a read-only home must not break a search that worked
     return body
 
 
 _TAG = re.compile(r"<[^>]+>")
 _URL = re.compile(r"https?://\S+")
-_ZW = re.compile("[​-‏⁠﻿]")
+_ZW = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\U000e0000-\U000e007f\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WS = re.compile(r"\s+")
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+")
+_EMAIL2 = re.compile(r"(?<![\w.+-])[\w.+-]+\s+(?:at|\(at\)|\[at\])\s+[\w-]+\s+(?:dot|\(dot\)|\[dot\])\s+\w+", re.I)
 _PHONE = re.compile(r"\+?\(?\d[\d\s().-]{8,}\d")
 
 
@@ -110,6 +117,7 @@ def clean(text, limit=400):
     t = _ZW.sub("", t)
     t = _URL.sub("", t)
     t = _EMAIL.sub("[email removed]", t)
+    t = _EMAIL2.sub("[email removed]", t)
     t = _PHONE.sub(_no_phone, t)
     t = _BYLINE.sub("", t)
     return _WS.sub(" ", t).strip()[:limit]
@@ -119,22 +127,30 @@ def parse_ts(v):
     """Epoch seconds from epoch (s or ms), ISO-8601 or RFC-822. None if unknown."""
     if v is None or v == "":
         return None
+    if isinstance(v, bool):
+        return None
     if isinstance(v, (int, float)):
-        return int(v / 1000) if v > 1e11 else int(v)
+        try:
+            return int(v / 1000) if v > 1e11 else int(v)
+        except (OverflowError, ValueError):
+            return None
     s = str(v).strip()
-    if s.isdigit():
-        return parse_ts(int(s))
+    if s.isascii() and s.isdigit():
+        try: return parse_ts(int(s))
+        except ValueError: return None
     try:
         return calendar.timegm(datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).utctimetuple())
     except ValueError:
         pass
     try:
         return int(email.utils.parsedate_to_datetime(s).timestamp())
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
 def item(source, title, text, url, ts=None, extra=None):
+    if not isinstance(url, str) or not url.strip():
+        return None  # callers drop records without a usable link
     iid = hashlib.sha1(url.encode()).hexdigest()[:10]
     return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text), "url": url,
             "ts": parse_ts(ts), **(extra or {})}
@@ -148,17 +164,23 @@ def _seen_path():
 def load_seen():
     try:
         with open(_seen_path()) as f:
-            return json.load(f)
+            d = json.load(f)
     except (OSError, ValueError):
         return {}
+    if not isinstance(d, dict):
+        return {}
+    return {k: v for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
 def save_seen(seen, keep_days=30):
     cutoff = time.time() - keep_days * 86400
     seen = {k: v for k, v in seen.items() if v >= cutoff}
-    os.makedirs(HOME, exist_ok=True)
-    with open(_seen_path(), "w") as f:
-        json.dump(seen, f)
+    try:
+        os.makedirs(HOME, exist_ok=True)
+        with open(_seen_path(), "w") as f:
+            json.dump(seen, f)
+    except OSError:
+        warn("Could not save the 'already seen' list (folder not writable).")
 
 
 def url_hash(url):

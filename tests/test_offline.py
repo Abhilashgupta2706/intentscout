@@ -169,4 +169,140 @@ class Regressions(unittest.TestCase):
         out = prefilter(its, {"queries": ["need react"], "exclude": ["intern"]}, 10)
         self.assertEqual([i["url"] for i in out], ["u2"])
 
+class Round1Fixes(unittest.TestCase):
+    """Bugs found by the first QA round: one bad record must never drop a whole source."""
+    def patch(self, fake):
+        self.orig = sources.get; sources.get = fake
+    def tearDown(self):
+        if hasattr(self, "orig"): sources.get = self.orig
+    def test_ats_odd_records_survive(self):
+        def fake(u, *a, **k):
+            if "greenhouse" in u: return json.dumps({"jobs": [{"title": "A", "location": None, "absolute_url": "https://x/1"}, {"title": "B"}]})
+            if "lever" in u: return json.dumps({"ok": False})
+            return json.dumps({"jobs": [{"title": "C", "jobUrl": None}]})
+        self.patch(fake)
+        out = sources.ats_boards(["x"], 30)
+        self.assertEqual([i["title"] for i in out][:1], ["A @ stripe"])
+    def test_null_job_url_does_not_kill_feeds(self):
+        def fake(u, *a, **k):
+            if "remotive" in u: return json.dumps({"jobs": [{"title": "t", "company_name": None, "url": None}, {"title": "u", "company_name": "c", "url": "https://r/2"}]})
+            if "arbeitnow" in u: return json.dumps({"data": [{"title": "z", "company_name": "c", "url": "https://a/1"}]})
+            return "<rss/>"
+        self.patch(fake)
+        self.assertEqual(len(sources.job_feeds(["x"], 30)), 2)
+    def test_reddit_entry_without_link(self):
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>no link</title></entry><entry><title>ok</title><link href="https://www.reddit.com/r/x/1"/></entry></feed>'
+        self.patch(lambda u, *a, **k: xml)
+        self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire")), 1)
+    def test_blocked_second_query_keeps_first_results(self):
+        calls = []
+        def fake(u, *a, **k):
+            calls.append(u)
+            if len(calls) > 1: raise core.Blocked("rate limited")
+            return json.dumps({"hits": [{"objectID": "1", "title": "t", "created_at_i": 5}]})
+        self.patch(fake); core.WARNINGS.clear()
+        self.assertEqual(len(sources.hn_search(["a", "b"], 30)), 1)
+        self.assertTrue(core.WARNINGS)
+    def test_hidden_unicode_is_stripped(self):
+        t = core.clean("a\U000e0041\u202eb\u00adc\x07d")
+        self.assertEqual(t, "abcd")
+    def test_parse_ts_odd_values(self):
+        for v in ("\u00b2", float("inf"), True, "", "99999999999999999999"):
+            core.parse_ts(v)
+        self.assertIsNone(core.parse_ts(True))
+    def test_validate_bad_numbers_and_queries(self):
+        for bad in ({"max_items": "abc"}, {"queries": [1]}, {"queries": [" "]}, {"recency_days": "x"}, {"max_items": 1e999}, {"sources": [1]}):
+            spec = {"intent": "x", "preset": "jobs", "queries": ["a"], **bad}
+            with self.assertRaises(SystemExit): run_search.validate(spec)
+        spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": -5}
+        run_search.validate(spec); self.assertEqual(spec["max_items"], 1)
+        spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": None, "recency_days": None, "nice": None, "must": "remote"}
+        run_search.validate(spec); self.assertEqual((spec["max_items"], spec["must"], spec["nice"]), (30, ["remote"], []))
+        self.assertNotIn("recency_days", spec)
+    def test_empty_must_exclude_ignored(self):
+        its = [core.item("x", "react job", "", "u1")]
+        self.assertEqual(len(prefilter(its, {"queries": ["react"], "exclude": [""], "must": [""]}, 10)), 1)
+    def test_non_latin_query_matches(self):
+        its = [core.item("x", "d\u00e9veloppeur senior", "", "u1")]
+        self.assertEqual(len(prefilter(its, {"queries": ["d\u00e9veloppeur"]}, 10)), 1)
+    def test_seen_file_wrong_type(self):
+        os.makedirs(core.HOME, exist_ok=True)
+        for content in ("[]", "null", '{"a": "x"}'):
+            with open(os.path.join(core.HOME, "seen.json"), "w") as f: f.write(content)
+            self.assertEqual(core.load_seen(), {})
+    def test_quote_rules(self):
+        c = [core.item("hn", "Ask", "Anyone know a reactive tool for late invoices?", "https://u/1")]
+        cid = c[0]["id"]
+        ok, bad = verify(c, [{"id": cid, "quote": "act"}, {"id": cid, "quote": "tool for late invoices"}, "junk", {"id": 123, "quote": "tool for late invoices"}])
+        self.assertEqual(len(ok), 1); self.assertEqual(len(bad), 2)
+        ok, _ = verify([{"id": "1234567890", "title": "t", "text": "tool for late invoices", "url": "u", "source": "s"}],
+                       [{"id": 1234567890, "quote": "tool for late invoices"}])
+        self.assertEqual(len(ok), 1)
+
+class RealUserPhrases(unittest.TestCase):
+    CASES = {
+      "jobs": ["pls find me work", "FIND ME A JOB", "need work", "need a job", "job", "jobs", "gig", "remote jobs", "open to work",
+               "job for fresher python", "mujhe naukri chahiye", "hire me", "I'm a freelance developer looking for work", "companies hiring python"],
+      "selling": ["looking 4 clients", "fnd clients for my shop", "find cliens", "clients", "customers", "leads for my agency", "sell my course",
+                  "who buys stuff like mine", "who needs a website", "i do video editing and need clients", "mujhe client chahiye"],
+      "hiring": ["hiring", "any1 need a dev", "need accountant", "need a designer", "need a plumber", "find me a developer", "we are hiring a designer",
+                 "hiring a plumber in Pune", "mujhe developer hire karna hai", "looking for freelancers to hire"],
+      "buying": ["invoice app", "software", "best crm software", "want to buy a crm", "find me a tool to track expenses", "koi accha invoice software batao"],
+    }
+    def test_phrases(self):
+        for preset, xs in self.CASES.items():
+            for x in xs: self.assertEqual(route(x)["preset"], preset, x)
+    def test_no_intent_and_help(self):
+        for x in ("make me money", "asdf", "123", "hello", "tell me a joke"): self.assertIsNone(route(x)["preset"], x)
+        for x in ("help me", "help please", "how do you work?", "", "?"): self.assertTrue(route(x)["help"], x)
+    def test_topic_is_short_and_mixed_intent_cut(self):
+        self.assertLessEqual(len(route("find jobs " + "python " * 500)["topic"]), 80)
+        r = route("I sell shoes and want to hire a designer")
+        self.assertEqual((r["preset"], r["topic"], r["others"]), ("selling", "shoes", ["hiring"]))
+        self.assertEqual(route("I'm a freelance developer looking for work")["topic"], "freelance developer")
+    def test_hire_me_means_jobs(self):
+        self.assertIn("looking for work", route("hire me")["message"])
+
+class Repo(unittest.TestCase):
+    def test_schema_exists_and_not_ignored(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        self.assertTrue(os.path.exists(os.path.join(root, "skills", "intentscout", "schemas", "search_spec.json")))
+        with open(os.path.join(root, ".gitignore")) as f: g = f.read()
+        self.assertNotIn("\nsearch_spec.json", g)
+
+class Round2Fixes(unittest.TestCase):
+    CASES = {
+      "selling": ["can u find me some people who want logos", "people asking for a web developer", "WHO IS LOOKING FOR A TUTOR", "lead gen",
+                  "mere liye customers dhundo", "findclientsformyyogastudio", "find web design clients", "no jobs please just clients",
+                  "find people complaining about their current crm", "customers kaha milenge for my tiffin service"],
+      "jobs": ["i'm job hunting, remote python roles", "nurse looking for night shift openings", "work from home opportunities", "Jobs?", "jobs!"],
+      "hiring": ["need a nanny", "looking for a babysitter in mumbai", "tutors needed", "looking for bakers", "need an electrician urgently", "i need a lawyer"],
+    }
+    def test_more_phrases(self):
+        for preset, xs in self.CASES.items():
+            for x in xs: self.assertEqual(route(x)["preset"], preset, x)
+    def test_other_meanings_of_hire_and_negation(self):
+        for x in ("i want to hire purchase a car", "dont want a job", "i dont want to hire anyone", "hall hire for my event"):
+            self.assertIsNone(route(x)["preset"], x)
+    def test_second_intent_found(self):
+        self.assertEqual(route("find jobs and clients")["others"], ["jobs"] if route("find jobs and clients")["preset"] == "selling" else ["selling"])
+        self.assertTrue(route("find me a job or maybe clients for my photography")["others"])
+    def test_topics_skip_filler(self):
+        self.assertEqual(route("i need a lawyer")["topic"], "lawyer")
+        self.assertEqual(route("need an electrician urgently")["topic"], "electrician urgently")
+        self.assertEqual(route("mujhe naukri chahiye")["topic"], "")
+        self.assertEqual(route("find web design clients")["topic"], "web design")
+        self.assertEqual(route("I need a React developer")["topic"], "react developer")
+    def test_adversarial_input_is_fast(self):
+        t0 = time.time()
+        for x in ("find " * 5000, "looking for " * 600, "hire " * 1000 + "jobs", "need a " * 2000 + "x"): route(x)
+        self.assertLess(time.time() - t0, 3)
+    def test_json_lists_and_nulls_from_sources(self):
+        orig = sources.get
+        sources.get = lambda u, *a, **k: json.dumps({"hits": None, "jobs": None, "data": None, "items": None})
+        try:
+            self.assertEqual(sources.hn_search(["a"], 30), [])
+            self.assertEqual(sources.github_repos(["a"], 30), [])
+        finally: sources.get = orig
+
 if __name__ == "__main__": unittest.main()

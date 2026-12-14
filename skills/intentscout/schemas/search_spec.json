@@ -1,0 +1,65 @@
+{
+ "type": "object",
+ "required": [
+  "intent",
+  "preset",
+  "queries"
+ ],
+ "properties": {
+  "intent": {
+   "type": "string",
+   "maxLength": 500
+  },
+  "preset": {
+   "enum": [
+    "selling",
+    "jobs",
+    "hiring",
+    "buying",
+    "generic"
+   ]
+  },
+  "queries": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1,
+   "maxItems": 6
+  },
+  "must": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "nice": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "exclude": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "recency_days": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 365
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "max_items": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 50
+  }
+ }
+}
