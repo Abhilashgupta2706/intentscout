@@ -8,5 +8,5 @@
  "recency_days": 30,
  "stable": false,
  "experimental": true,
- "rubric": "exact = a public availability post whose stated skills match the request. maybe = adjacent skills or unclear availability (say which). Describe skills and location only; never names, handles or contact details; do not compare or rank people. Give the post link and why it fits."
+ "rubric": "exact = a public availability post whose stated skills match the request. maybe = adjacent skills or unclear availability (say which). Tag every result \"Looking for job\" (the person said so themselves). Quote only the skills sentence, max 25 words. Describe skills and city/region only; never names, handles, emails, personal website or profile URLs; do not compare or rank people. Link only to the post. Never guess whether someone is employed. If nothing fits, say so plainly (this source is mostly tech and creative roles)."
 }

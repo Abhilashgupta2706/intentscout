@@ -41,7 +41,7 @@ Newest first, each with age ("3 days ago", "date unknown"), source name, bucket,
 
 ## Rules
 - Surface posts and opportunities, not profiles of people. No emails or phone numbers, no lists of people, no ranking of people, no cross-site matching. Refuse stalking, minors, and sensitive-trait inference.
-- Hiring (experimental): these are people's own public availability posts. Describe skills and location only. Quote from the skills part of the post, never from a name or contact line. Show at most 10, in newest-first order only, never ranked or compared by quality. Never repeat names, handles or contact details. The user contacts anyone only through the post's own channel.
+- Hiring (experimental): these are people's own public availability posts. Describe skills and location only. Tag each result "Looking for job". Quote only the skills sentence (max 25 words), never a name, contact line or personal URL; link only to the post. Never surface people who did not post that they are available, and never search GitHub or social profiles for individuals. Do not guess employment status. Show at most 10, in newest-first order only, never ranked or compared by quality. Never repeat names, handles or contact details. The user contacts anyone only through the post's own channel.
 - Outreach is the user's job. You may offer wording only if asked, and never send it.
 - Sources blocked or rate-limited: say so, do not retry in a loop, no workarounds.
 - See `references/safety.md`.
