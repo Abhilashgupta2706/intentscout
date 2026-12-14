@@ -305,4 +305,15 @@ class Round2Fixes(unittest.TestCase):
             self.assertEqual(sources.github_repos(["a"], 30), [])
         finally: sources.get = orig
 
+
+class HiringWork(unittest.TestCase):
+    def test_github_people_registered_and_labelled(self):
+        import json, os
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts"))
+        import sources
+        self.assertIn("github_people", sources.REGISTRY)
+        d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json")))
+        self.assertIn("github_people", d["sources"])
+        self.assertIn("not a job post", d["rubric"])
+
 if __name__ == "__main__": unittest.main()

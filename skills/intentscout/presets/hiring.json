@@ -3,10 +3,11 @@
  "label": "Hire people",
  "sources": [
   "hn_wants_hired",
-  "reddit_rss:forhire"
+  "reddit_rss:forhire",
+  "github_people"
  ],
  "recency_days": 30,
  "stable": false,
  "experimental": true,
- "rubric": "exact = a public availability post whose stated skills match the request. maybe = adjacent skills or unclear availability (say which). Tag every result \"Looking for job\" (the person said so themselves). Quote only the skills sentence, max 25 words. Describe skills and city/region only; never names, handles, emails, personal website or profile URLs; do not compare or rank people. Link only to the post. Never guess whether someone is employed. If nothing fits, say so plainly (this source is mostly tech and creative roles)."
+ "rubric": "Two kinds of result. (1) Posts from hn_wants_hired or reddit: the person said they are available, so tag 'Looking for job'. (2) Items from source github_work: public project work, NOT a job post. Never tag these 'Looking for job'; label them 'public work, not a job post' and do not guess whether the person is employed or open to offers. GitHub items fit developer roles only; for other roles say there are none. exact = skills clearly match the request, maybe = adjacent or unclear (say which). Quote only the skills sentence or project description, max 25 words. Never names, handles, emails, personal website or profile URLs; no comparing or ranking people; link only to the post or project. If nothing fits, say so plainly."
 }

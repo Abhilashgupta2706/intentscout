@@ -98,6 +98,22 @@ def github_repos(queries, days, arg=None):
         return out
     return _each_query("GitHub", queries, one)
 
+def github_people(queries, days, arg=None):
+    """Developer roles only: recently updated public repos matching the skill.
+    Shown as 'public work, not a job post'. Title is the project name (no owner),
+    no profile or contact is fetched."""
+    def one(q):
+        out = []
+        url = f"https://api.github.com/search/repositories?q={_q(q)}+fork:false+archived:false&sort=updated&per_page=15"
+        for r in _json(url, _gh_headers()).get("items") or []:
+            try:
+                if (r.get("owner") or {}).get("type") != "User": continue
+                _add(out, "github_work", r["name"], r.get("description") or "", r["html_url"], r.get("pushed_at"),
+                     {"kind": "work", "note": "public work, not a job post"})
+            except BAD: continue
+        return out
+    return _each_query("GitHub", queries, one)
+
 def reddit_rss(queries, days, arg="all"):
     """One blocked subreddit never kills the others."""
     out, ns, blocked = [], {"a": "http://www.w3.org/2005/Atom"}, []
@@ -188,5 +204,5 @@ def ats_boards(queries, days, arg=None):
     return out
 
 REGISTRY = {"hn_search": hn_search, "hn_hiring": hn_hiring, "hn_wants_hired": hn_wants_hired,
-            "github_repos": github_repos, "reddit_rss": reddit_rss,
+            "github_repos": github_repos, "github_people": github_people, "reddit_rss": reddit_rss,
             "job_feeds": job_feeds, "ats_boards": ats_boards}
