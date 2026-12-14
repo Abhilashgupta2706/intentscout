@@ -1,5 +1,13 @@
 {
   "name": "intentscout",
-  "owner": {"name": "intentscout contributors"},
-  "plugins": [{"name": "intentscout", "source": "./", "description": "Read-only intent finder across public sources."}]
+  "owner": {
+    "name": "Abhilash Gupta"
+  },
+  "plugins": [
+    {
+      "name": "intentscout",
+      "source": "./",
+      "description": "Read-only intent finder across public sources."
+    }
+  ]
 }

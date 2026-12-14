@@ -1,6 +1,12 @@
 {
   "name": "intentscout",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Read-only finder: find clients, find jobs, hire people, or find software from free public sources. Never posts or messages.",
-  "license": "MIT"
+  "license": "MIT",
+  "author": {
+    "name": "Abhilash Gupta",
+    "url": "https://github.com/Abhilashgupta2706"
+  },
+  "homepage": "https://github.com/Abhilashgupta2706/intentscout",
+  "repository": "https://github.com/Abhilashgupta2706/intentscout"
 }

@@ -1,1 +1,12 @@
-{"name":"hiring","label":"Find workers","sources":["hn_wants_hired","reddit_rss:forhire"],"recency_days":30,"stable":false,"experimental":true,"rubric":"exact = a public post by someone available for exactly this work, with work evidence they linked themselves. maybe = adjacent skills or unclear availability. Report only the post link and why it fits. No names beyond what the link shows, no profiles, no ranking of people, no contact details."}
+{
+ "name": "hiring",
+ "label": "Hire people",
+ "sources": [
+  "hn_wants_hired",
+  "reddit_rss:forhire"
+ ],
+ "recency_days": 30,
+ "stable": false,
+ "experimental": true,
+ "rubric": "Every result is a post where the person said they are available, so tag it 'Looking for job'. exact = skills clearly match the request, maybe = adjacent or unclear (say which). Quote only the skills sentence, max 25 words. Never names, handles, emails, personal website or profile URLs; no comparing or ranking people; never guess whether someone is employed; link only to the post. If nothing fits, say so plainly (these sources are mostly tech and creative roles)."
+}

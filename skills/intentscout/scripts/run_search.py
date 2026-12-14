@@ -9,25 +9,50 @@ from sources import REGISTRY
 from prefilter import prefilter
 
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "presets")
+EXAMPLE = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python remote'",
+           "hiring": "'I need to hire a React developer'", "buying": "'is there invoice software'"}
 PRESET_NAMES = ("selling", "jobs", "hiring", "buying", "generic")
 
 def validate(spec):
     for k in ("intent", "preset", "queries"):
         if k not in spec: raise SystemExit(f"spec missing '{k}'")
     if spec["preset"] not in PRESET_NAMES: raise SystemExit("preset must be one of: " + ", ".join(PRESET_NAMES))
-    if not isinstance(spec["queries"], list) or not 1 <= len(spec["queries"]) <= 6: raise SystemExit("queries must be 1-6 strings")
-    spec["max_items"] = min(int(spec.get("max_items", 30)), 50)
+    q = spec["queries"]
+    if not isinstance(q, list) or not 1 <= len(q) <= 6 or not all(isinstance(x, str) and x.strip() for x in q):
+        raise SystemExit("queries must be 1-6 non-empty strings")
+    spec["queries"] = [x.strip()[:200] for x in q]
+    for key in ("max_items", "recency_days", "sources"):
+        if key in spec and spec[key] is None: del spec[key]  # a null means "use the default"
+    for key, default in (("max_items", 30), ("recency_days", None)):
+        if key in spec or default is not None:
+            lo, hi = (1, 50) if key == "max_items" else (1, 365)
+            try: spec[key] = max(lo, min(int(spec.get(key, default)), hi))
+            except (TypeError, ValueError, OverflowError): raise SystemExit(f"{key} must be a whole number")
+    src = spec.get("sources", [])
+    if not isinstance(src, list) or not all(isinstance(x, str) for x in src): raise SystemExit("sources must be a list of names")
+    for key in ("must", "nice", "exclude"):
+        v = spec.get(key, [])
+        spec[key] = [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
 
 def main(argv):
-    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     if "--forget" in argv:
-        print(json.dumps({"forgot_history": core.forget()})); return
-    spec = json.load(open(argv[1], encoding="utf-8-sig"))
+        had = core.forget()
+        print(json.dumps({"forgot_history": had, "message": "Cleared the saved history and cached pages." if had else "Nothing to forget."})); return
+    if len(argv) < 2 or argv[1].startswith("--"): raise SystemExit("usage: run_search.py SPEC.json [--out FILE] [--dry-run] [--new-only] | --forget")
+    try:
+        with open(argv[1], encoding="utf-8-sig") as f: spec = json.load(f)
+    except FileNotFoundError: raise SystemExit(f"I can't find the file {argv[1]}.")
+    except ValueError as e: raise SystemExit(f"{argv[1]} is not valid JSON ({e}).")
+    if not isinstance(spec, dict): raise SystemExit("spec must be a JSON object")
     validate(spec)
+    if "--out" in argv and argv.index("--out") + 1 >= len(argv): raise SystemExit("--out needs a file name")
     with open(os.path.join(PRESETS, spec["preset"] + ".json"), encoding="utf-8") as f:
         preset = json.load(f)
-    days = int(spec.get("recency_days", preset["recency_days"]))
+    days = int(spec.get("recency_days") or preset["recency_days"])
     sources = spec.get("sources") or preset["sources"]
+    unknown = [x for x in sources if x.partition(":")[0] not in REGISTRY]
+    if unknown: raise SystemExit("unknown source: " + ", ".join(unknown) + ". Known: " + ", ".join(sorted(REGISTRY)))
     if "--dry-run" in argv:
         print(json.dumps({"would_query": sources, "queries": spec["queries"], "max_items": spec["max_items"],
                           "est_tokens": spec["max_items"] * 130 + 800})); return
@@ -52,15 +77,20 @@ def main(argv):
         for i in out: seen[core.url_hash(i["url"])] = now
     for it in out: it.pop("_score", None)
     note = None
-    if not out:
+    if status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
+        note = "Every source was blocked or unreachable, so nothing could be searched. Try again later or from a home connection."
+    elif not out:
         note = ("Nothing fresh found. Try broader words, a longer time window, or run again later. "
-                "Example: 'find clients for my bakery'.")
+                f"Example: {EXAMPLE.get(spec['preset'], EXAMPLE['selling'])}.")
     result = json.dumps({"preset": spec["preset"], "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
-                         "searched": {"sources": status, "queries": spec["queries"], "last_days": days},
+                         "searched": {"sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
                          "warnings": core.WARNINGS, "already_seen_hidden": fresh, "note": note, "candidates": out},
                         ensure_ascii=False)
     if "--out" in argv:
-        with open(argv[argv.index("--out") + 1], "w", encoding="utf-8") as f: f.write(result)
+        out_path = argv[argv.index("--out") + 1]
+        try:
+            with open(out_path, "w", encoding="utf-8", errors="replace") as f: f.write(result)
+        except OSError: raise SystemExit(f"I can't write the file {out_path}.")
     print(result)
     if "--new-only" in argv: core.save_seen(seen)  # only once the results are really out
 

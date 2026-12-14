@@ -1,7 +1,7 @@
 .env
 __pycache__/
 *.pyc
-# run files hold other people's posts
-search_spec.json
-candidates.json
-ranked.json
+# run files hold other people's posts (root only; the schema in schemas/ is tracked)
+/search_spec.json
+/candidates.json
+/ranked.json
