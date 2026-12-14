@@ -2,7 +2,9 @@
 import re, time
 
 # Words that appear in almost any post and so say nothing about relevance.
-STOP = {"need", "for", "looking", "the", "and", "with", "anyone", "can", "who", "you", "any", "how", "are", "that", "want", "recommend"}
+STOP = {"need", "for", "looking", "the", "and", "with", "anyone", "can", "who", "you", "any", "how", "are", "that", "want", "recommend",
+        "an", "to", "of", "in", "on", "is", "it", "my", "me", "we", "our", "or", "be", "at", "as", "by", "if", "so",
+        "do", "am", "some", "from", "this", "your"}
 
 def _terms(strings):
     return {w.rstrip(".") for s in strings for w in re.findall(r"[\w+#.]{2,}", s.lower())} - STOP
@@ -27,11 +29,17 @@ def prefilter(items, spec, cap, days=None, now=None):
         if must and not any(m in blob for m in must): continue
         overlap = len(q_terms & _terms([blob]))
         if overlap == 0: continue
-        it["_score"] = overlap + 2 * sum(m in blob for m in must) + (1 if it["source"] == "hn_hiring" else 0)
+        it["_score"] = overlap + 2 * sum(m in blob for m in must)
         scored.append(it)
-    scored.sort(key=lambda x: -x["_score"])
-    top = scored[:cap]
+    # Sources take turns (best first), so long posts from one site cannot crowd the others out.
+    scored.sort(key=lambda x: (-x["_score"], -(x.get("ts") or 0)))
+    turn = {}
+    for it in scored:
+        it["_turn"] = turn[it["source"]] = turn.get(it["source"], 0) + 1
+    top = sorted(scored, key=lambda x: x["_turn"])[:cap]
+    for it in scored: del it["_turn"]
     top.sort(key=lambda x: -(x.get("ts") or 0))   # newest first, undated last
     for it in top:
+        it["text"] = it["text"][:400]
         it["age_days"] = None if not it.get("ts") else max(0, int((now - it["ts"]) // 86400))
     return top

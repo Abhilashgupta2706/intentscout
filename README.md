@@ -11,13 +11,13 @@ Start with one of these (or just type "help"):
 Free text works too; the phrases just make it faster. It is instructed never to post, comment, message, connect or log in, and its scripts never request LinkedIn, X or Indeed (blocked in code). No API keys or accounts needed (if `GITHUB_TOKEN` is set, it is sent to api.github.com only). Manual runs only.
 
 ## Token use
-Scripts filter and cap results (about 30 short items) before the AI sees anything, and ranking should use a cheap model. For lower token use across all your projects, see [Lean Token](https://github.com/Abhilashgupta2706/lean-token-setup), a free Claude Code plugin by the same author. IntentScout works without it; it only tells you about it once at the start of a session.
+Scripts filter and cap results (about 30 short items) before the AI sees anything. For lower token use across all your projects, see [Lean Token](https://github.com/Abhilashgupta2706/lean-token-setup), a free Claude Code plugin by the same author. IntentScout works without it; it only tells you about it once at the start of a session.
 
 ## Install (Claude Code)
 ```
 npx skills add Abhilashgupta2706/intentscout
 ```
-or `/plugin marketplace add Abhilashgupta2706/intentscout` then `/plugin install intentscout`, or copy `skills/intentscout` into `~/.claude/skills/intentscout`. Then just type, for example: `find jobs python remote`. Needs Python 3.8+ (on Windows the command is `python` or `py`, not `python3`). On claude.ai the sandbox may block the sources.
+or `/plugin marketplace add Abhilashgupta2706/intentscout` then `/plugin install intentscout`, or copy `skills/intentscout` into `~/.claude/skills/intentscout`. Commands: `/intentscout:find` and `/intentscout:help`. Or just type, for example: `find jobs python remote`. Needs Python 3.8+ (on Windows the command is `python` or `py`, not `python3`). On claude.ai the sandbox may block the sources.
 
 ## What it is not
 Not a monitoring service: no alerts, no scheduling, no dashboards. Not LinkedIn or X coverage. Free public sources are thin, so some runs honestly say "nothing fresh found". It reports what it searched and what was skipped.
@@ -25,6 +25,8 @@ Not a monitoring service: no alerts, no scheduling, no dashboards. Not LinkedIn 
 The skill writes `search_spec.json` and `candidates.json` in the folder you are working in; delete them when done.
 
 ## Known limits
+- Job sources are mostly remote and tech work. Local or trade work (electrician, welder, plumber) will rarely appear.
+- Client finding is often noise, especially when Reddit is blocked.
 - Reddit often blocks requests, so "Find clients" can end up with Hacker News only.
 - Free sources are thin and can return nothing; the answer then says so and what was searched.
 - Emails and phone numbers are removed by pattern matching, so some can slip through. Names, handles and other contact details (Telegram, Discord) are not removed, and hiring posts often contain them.

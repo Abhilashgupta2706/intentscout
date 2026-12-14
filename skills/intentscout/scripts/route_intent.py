@@ -10,14 +10,14 @@ HELP = ("I find things on public sites, read-only. Start with one of these:\n"
         "- Find software: e.g. 'is there invoice software'\n"
         "Newest results come first, with their age. I never message anyone. "
         "Some sites block me and free sources are thin, so I say what I searched. Say 'help' any time.\n"
-        "Tip: Lean Token (https://github.com/Abhilashgupta2706/lean-token-setup), a free plugin by the same author, cuts token use. IntentScout works without it.")
+        "Most job sources are remote and tech work; local trades rarely appear, and client finding is often noisy.")
 NONE = ("I could not tell what you want. Pick one: 1) find clients, 2) find jobs, 3) hire people, 4) find software. "
         "Or rewrite it, e.g. 'find clients for my bakery'.")
 ASK_TOPIC = "Tell me a bit more, e.g. {ex}"
 
 ROLE = (r"(developers?|designers?|engineers?|freelancers?|writers?|editors?|marketers?|accountants?|contractors?|programmers?|"
         r"devs?|plumbers?|electricians?|lawyers?|carpenters?|translators?|tutors?|photographers?|videographers?|drivers?|cooks?|"
-        r"welders?|masons?|tailors?|reps?|salespeople|salesmen|plasterers?|gardeners?|assistants?|managers?|analysts?|consultants?|workers?|employees?|staff|candidates?|nann(?:y|ies)|babysitters?|bakers?|nurses?|"
+        r"welders?|waiters?|waitress(?:es)?|receptionists?|cashiers?|helpers?|masons?|tailors?|reps?|salespeople|salesmen|plasterers?|gardeners?|assistants?|managers?|analysts?|consultants?|workers?|employees?|staff|candidates?|nann(?:y|ies)|babysitters?|bakers?|nurses?|"
         r"cleaners?|chefs?|guards?|maids?|teachers?|mechanics?|painters?|barbers?|trainers?|coaches|coach|actors?|artists?|musicians?|dj|ghostwriters?)")
 EX = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python remote'",
       "hiring": "'I need to hire a React developer'", "buying": "'is there invoice software'"}
@@ -36,11 +36,12 @@ NORMALISE = [
 ]
 
 RULES = [
-    ("jobs", [r"\b(companies|who(?:'?s|\s+is|\s+are)?)\s+hiring\b", r"\bhire\s+me\b", r"\bopen\s+to\s+(work|hire|opportunities)\b",
+    ("jobs", [r"\b(anyone|companies|who(?:'?s|\s+is|\s+are)?)\s+hiring\b", r"\bhire\s+me\b(?!\s+(?:a|an|some)\b)", r"\bopen\s+to\s+(work|hire|opportunities)\b",
               r"\bavailable\s+(for\s+hire|for\s+work)\b", r"\b(i'?m|i\s+am)\s+(a|an)\s+(freelance\s+)?\w+\s+looking\s+for\s+(work|a\s+job|jobs|gigs)\b"]),
-    ("hiring", [r"\b(i|we)\s+(need|want|have)\s+to\s+hire\b", r"\bhire\s+(a|an|some|people|someone|workers?|employees?)\b",
+    ("hiring", [r"\b(i|we)\s+(need|want|have)\s+to\s+hire\b(?!\s+me\b(?!\s+(?:a|an|some)\b))", r"\bhire\s+(a|an|some|people|someone|workers?|employees?)\b",
+                rf"\bhire\s+(?!me\b)(?:\w+\s+){{0,2}}{ROLE}\b",
                 rf"\b(find|need|want|looking\s+for|searching\s+for|get)\s+(?!(?:work|jobs?|gigs?|contracts?|clients?|customers?)\b)(a\s+|an\s+|some\s+)?(?!(?:work|jobs?|gigs?)\b)(\w+\s+){{0,2}}{ROLE}\b(?!\s+(jobs?|work|gigs?|roles?|positions?))",
-                r"\b(looking|searching)\s+(for|to)\s+.*\bto\s+hire\b", r"\bto\s+hire\b", r"\bwe\s+are\s+hiring\b", r"\brecruit(ing)?\b", r"\bhiring\b(?!\s+me)",
+                r"\b(looking|searching)\s+(for|to)\s+.*\bto\s+hire\b", r"\bto\s+hire\b(?!\s+me\b(?!\s+(?:a|an|some)\b))", r"\bwe\s+are\s+hiring\b", r"\brecruit(ing)?\b", r"(?<!anyone )\bhiring\b(?!\s+me\b(?!\s+(?:a|an|some)\b))",
                 rf"\b{ROLE}\s+(chahiye|needed|wanted|required)\b"]),
     ("jobs", [r"\b(find|get|need|want|looking\s+for|searching\s+for)\s+(a\s+|some\s+)?(remote\s+|freelance\s+)?(jobs?|work|gigs?|contracts?|roles?)\b",
               r"\b(remote|freelance|part\s*time|gig)\s+(jobs?|work|gigs?)\b", r"\bget\s+hired\b", r"\binternships?\b", r"\bfreshers?\b", r"\bjob\s+(search|hunting)\b", r"\bjob\s+hunting\b",
@@ -67,10 +68,12 @@ BARE = {"job": "jobs", "jobs": "jobs", "work": "jobs", "gig": "jobs", "gigs": "j
         "clients": "selling", "client": "selling", "customers": "selling", "customer": "selling", "leads": "selling",
         "hiring": "hiring", "hire": "hiring", "software": "buying", "app": "buying", "tool": "buying", "tools": "buying"}
 NOT_HIRING = r"\b(hire\s+purchase|car\s+hire|bike\s+hire|van\s+hire|hall\s+hire|(?:hire|hiring)\s+(?:a\s+)?(?:car|bike|van|hall|venue|tent)s?)\b"
-NEGATED = r"\b(don'?t|do\s+not|dont|no|not|never|without)\s+(want\s+(to\s+)?|need\s+)?(a\s+|any\s+)?(jobs?|hire|hiring|clients?|customers?|software)\b"
-FILLER_LEAD = r"^(?:i'?m|i|we|me|my|mujhe|mere\s+liye|bhai|koi|can\s+u|can\s+you|find|need|want|a|an|some|the|for|to|of|in|get|looking\s+for|searching\s+for|about|their|current|kaha|milenge|milega|dhundo|mil)\s+"
+NEGATED = r"\bnot\s+(looking|searching)\s+(for\s+)?(a\s+)?(work|jobs?|gigs?)\b|\b(don'?t|do\s+not|dont|(?<!have )(?<!has )(?<!got )no|not|never|without)\s+(want\s+(to\s+)?|need\s+)?(a\s+|any\s+)?(jobs?|hire|hiring|clients?|customers?|software)\b"
+FILLER_LEAD = r"^(?:help|as|i'?m|i|we|me|my|mujhe|mere\s+liye|bhai|koi|can\s+u|can\s+you|find|need|want|a|an|some|the|for|to|of|in|get|looking\s+for|searching\s+for|about|their|current|kaha|milenge|milega|dhundo|mil)\s+"
 HINGLISH = {"mujhe", "mere", "liye", "sakta", "hai", "kya", "koi", "bhai", "chahiye", "dhundo", "milenge", "kaha", "mil", "ho", "hain"}
-FILLER_TAIL = r"\s+(too|please|also|now|asap|today)$"
+FILLER_TAIL = r"\s+(too|please|also|now|asap|today|chahiye)$"
+JOB_WORDS = (r"(?<![\w'])(find|get|need|want|looking|searching|for|a|an|some|the|i|am|i'm|we|me|my|help|job|jobs|gigs?|work|roles?|positions?|have|no|search|"
+             r"openings?|vacanc(?:y|ies)|who|is|are|hiring|companies|anyone|as|to)(?![\w'])")
 HELP_RE = r"(/?help(\s+me|\s+please)?|\?|what can you do\??|how do you work\??|how does this work\??)"
 
 def _clean_topic(topic):
@@ -96,7 +99,7 @@ def _result(preset, topic, others, extra=""):
 def _scan(norm):
     """Find intents in the whole text and in each clause ("find jobs and clients")."""
     hits, role = [], re.compile(ROLE)
-    clauses = [(0, norm)] + [(m.start(), m.group()) for m in re.finditer(r"[^,;]+?(?=\s+(?:and|or|but|also|plus)\s+|[,;]|$)", norm) if m.group().strip()]
+    clauses = [(0, norm)] + [(m.start() + len(m.group()) - len(m.group().lstrip()), m.group()) for m in re.finditer(r"[^,;]+?(?=\s+(?:and|or|but|also|plus)\s+|[,;]|$)", norm) if m.group().strip()]
     for off, text in clauses:
         text = text.strip()
         if text in BARE: hits.append((off, BARE[text], off + len(text), False, "")); continue
@@ -107,7 +110,7 @@ def _scan(norm):
                 personal = any(k in f.group() for k in ("hire me", "open to", "available for"))
                 kept = ""
                 if preset == "hiring" and role.search(f.group()):  # keep the role words: "react developer"
-                    kept = re.sub(r"^(?:(?:i|we)\s+)?(?:find|need|want|looking\s+for|searching\s+for|get)\s+(?:a\s+|an\s+|some\s+)?", "", f.group())
+                    kept = re.sub(r"^(?:(?:i|we)\s+)?(?:find|need|want|hire|looking\s+for|searching\s+for|get)\s+(?:a\s+|an\s+|some\s+)?", "", f.group())
                 hits.append((off + f.start(), preset, off + f.end(), personal, kept))
     uniq = {}
     for h in sorted(hits, key=lambda h: (h[0], -(h[2] - h[0]))):
@@ -115,7 +118,16 @@ def _scan(norm):
         uniq.setdefault(h[1], h)  # earliest hit per preset
     return list(uniq.values())
 
+def _job_topic(norm):
+    return re.sub(r"\s+", " ", re.sub(JOB_WORDS, " ", norm)).strip()
+
+TIP = ("Tip: Lean Token (https://github.com/Abhilashgupta2706/lean-token-setup), a free Claude Code plugin by the same author, "
+       "cuts token use in your own projects too. IntentScout works without it.")
+
 def route(text):
+    return {**_route(text), "tip": TIP}  # in the output so the first reply does not forget it
+
+def _route(text):
     t = re.sub(r"\s+", " ", (text or "")).strip()[:2000]
     low = t.lower()
     if not low or re.fullmatch(HELP_RE, low):
@@ -139,7 +151,9 @@ def route(text):
         for pat, preset in ((r"\b(clients?|customers?|leads?)\b", "selling"), (r"\bjobs?\b", "jobs"), (FALLBACK_BUYING, "buying")):
             m = re.search(pat, norm)
             if m and len(norm.split()) >= 2:
-                return _result(preset, norm[m.end():] or "", [])
+                topic = norm[m.end():]
+                if preset == "jobs" and not _clean_topic(topic): topic = _job_topic(norm)
+                return _result(preset, topic, [])
         return {"preset": None, "help": False, "message": NONE}
     hits.sort(key=lambda h: h[0])
     start, preset, end, personal = hits[0][:4]
@@ -160,6 +174,8 @@ def route(text):
     if not _clean_topic(topic):
         mm = re.search(r"find\s+(.+?)\s+(?:clients?|customers?)", norm)
         if mm and preset == "selling": topic = mm.group(1)
+    if preset == "jobs" and not _clean_topic(topic):  # "electrician jobs", "remote react jobs"
+        topic = _job_topic(norm)
     extra = " It sounds like you are looking for work." if personal else ""
     r = _result(preset, topic, others, extra)
     if len(t) > 400: r["message"] += " (Long message: I used the first part.)"

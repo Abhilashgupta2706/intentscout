@@ -9,5 +9,5 @@
  ],
  "recency_days": 45,
  "stable": false,
- "rubric": "exact = role, skills and remote/location all fit. maybe = adjacent title or one soft constraint unmet (say which). Show pay only if the post states it. Never apply or contact anyone."
+ "rubric": "exact = role, skills and remote/location all fit. maybe = adjacent title or one soft constraint unmet (say which). Show pay only if the post states it. Greenhouse items carry only title and location: say skills are unverified. Never apply or contact anyone."
 }

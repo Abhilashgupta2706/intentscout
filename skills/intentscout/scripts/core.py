@@ -92,12 +92,14 @@ def get(url, headers=None, timeout=15, use_cache=True):
     return body
 
 
-_TAG = re.compile(r"<[^>]+>")
+_TAG = re.compile(r"</?[a-zA-Z!][^<>]*>")  # real tags only: "<100k" survives, no slow backtracking
 _URL = re.compile(r"https?://\S+")
 _ZW = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\U000e0000-\U000e007f\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WS = re.compile(r"\s+")
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+")
-_EMAIL2 = re.compile(r"(?<![\w.+-])[\w.+-]+\s+(?:at|\(at\)|\[at\])\s+[\w-]+\s+(?:dot|\(dot\)|\[dot\])\s+\w+", re.I)
+_EMAIL2 = re.compile(r"(?<![\w.+-])[\w.+-]+(?:\s+(?:at|\(at\)|\[at\])\s+[\w-]+\s+(?:dot|\(dot\)|\[dot\])\s+\w+"
+                     r"|\s*[\[({]\s*(?:at|@)\s*[\])}]\s*[\w-]+(?:(?:\.|\s*[\[({]\s*dot\s*[\])}]\s*)[\w-]+)+"
+                     r"|\s+@\s*(?:[\w-]+\.)+[a-z]{2,}\b)", re.I)
 _PHONE = re.compile(r"\+?\(?\d[\d\s().-]{8,}\d")
 
 
@@ -106,8 +108,11 @@ _BYLINE = re.compile(r"submitted by\s+/u/\S+")
 
 def _no_phone(m):
     s = m.group()
-    if re.fullmatch(r"\d{2,4}000\s*-\s*\d{2,4}000", s) or re.match(r"\d{4}-\d\d-\d\d", s):
-        return s  # salary range or date
+    if re.fullmatch(r"\d{2,4}000\s*-\s*\d{2,4}000", s):
+        return s  # salary range
+    d = re.match(r"(?:\d{4}-\d\d-\d\d[\s().-]*)+", s)
+    if d:
+        return d.group() + _PHONE.sub(_no_phone, s[d.end():])  # keep leading dates, check the rest once
     return "[phone removed]" if sum(ch.isdigit() for ch in s) >= 10 else s
 
 
@@ -152,7 +157,7 @@ def item(source, title, text, url, ts=None, extra=None):
     if not isinstance(url, str) or not url.strip():
         return None  # callers drop records without a usable link
     iid = hashlib.sha1(url.encode()).hexdigest()[:10]
-    return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text), "url": url,
+    return {"id": iid, "source": source, "title": clean(title, 160), "text": clean(text, 4000), "url": url,  # prefilter matches on this, then cuts to 400
             "ts": parse_ts(ts), **(extra or {})}
 
 

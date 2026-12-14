@@ -1,7 +1,7 @@
 """Source adapters. Each takes (queries, recency_days, arg) and returns items.
 Raise core.Blocked only if the whole source is unusable; partial failures use core.warn().
 A bad record or a blocked query never throws away what was already collected."""
-import json, os, time, urllib.parse, xml.etree.ElementTree as ET
+import json, os, re, time, urllib.parse, xml.etree.ElementTree as ET
 from core import get, item, Blocked, warn
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
@@ -98,6 +98,9 @@ def github_repos(queries, days, arg=None):
         return out
     return _each_query("GitHub", queries, one)
 
+DEV = re.compile(r"\b(developers?|programmers?|software|front.?end|back.?end|full.?stack|devops|web|app|react|angular|vue|node|python|java|javascript|typescript|"
+                 r"golang|rust|php|django|rails|flutter|android|ios|kotlin|swift)\b", re.I)
+
 def github_people(queries, days, arg=None):
     """Developer roles only: recently updated public repos matching the skill.
     Shown as 'public work, not a job post'. Title is the project name (no owner),
@@ -112,7 +115,7 @@ def github_people(queries, days, arg=None):
                      {"kind": "work", "note": "public work, not a job post"})
             except BAD: continue
         return out
-    return _each_query("GitHub", queries, one)
+    return _each_query("GitHub", [q for q in queries if DEV.search(q)], one)  # developer roles only
 
 def reddit_rss(queries, days, arg="all"):
     """One blocked subreddit never kills the others."""
@@ -190,13 +193,13 @@ def ats_boards(queries, days, arg=None):
     for slug in slugs.get("lever", []):
         try:
             for j in _json(f"https://api.lever.co/v0/postings/{_slug(slug)}?mode=json"):
-                try: _add(out, "lever", f"{j['text']} @ {slug}", j.get("descriptionPlain", ""), j.get("hostedUrl"), j.get("createdAt"))
+                try: _add(out, "lever", f"{j['text']} @ {slug}", f"{(j.get('categories') or {}).get('location') or ''}. {j.get('descriptionPlain') or ''}", j.get("hostedUrl"), j.get("createdAt"))
                 except BAD: continue
         except (Blocked, *BAD): bad.append(slug)
     for slug in slugs.get("ashby", []):
         try:
             for j in _json(f"https://api.ashbyhq.com/posting-api/job-board/{_slug(slug)}").get("jobs") or []:
-                try: _add(out, "ashby", f"{j['title']} @ {slug}", j.get("descriptionPlain", ""), j.get("jobUrl"), j.get("publishedAt"))
+                try: _add(out, "ashby", f"{j['title']} @ {slug}", f"{j.get('location') or ''}. {j.get('descriptionPlain') or ''}", j.get("jobUrl"), j.get("publishedAt"))
                 except BAD: continue
         except (Blocked, *BAD): bad.append(slug)
     if bad: warn(f"{len(bad)} company job board{'s' if len(bad) != 1 else ''} did not answer (skipped): " + ", ".join(bad[:5]) + (" and more" if len(bad) > 5 else "") + ".")

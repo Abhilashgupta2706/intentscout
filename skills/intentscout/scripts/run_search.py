@@ -9,6 +9,8 @@ from sources import REGISTRY
 from prefilter import prefilter
 
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "presets")
+EXAMPLE = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python remote'",
+           "hiring": "'I need to hire a React developer'", "buying": "'is there invoice software'"}
 PRESET_NAMES = ("selling", "jobs", "hiring", "buying", "generic")
 
 def validate(spec):
@@ -79,7 +81,7 @@ def main(argv):
         note = "Every source was blocked or unreachable, so nothing could be searched. Try again later or from a home connection."
     elif not out:
         note = ("Nothing fresh found. Try broader words, a longer time window, or run again later. "
-                "Example: 'find clients for my bakery'.")
+                f"Example: {EXAMPLE.get(spec['preset'], EXAMPLE['selling'])}.")
     result = json.dumps({"preset": spec["preset"], "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
                          "searched": {"sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
                          "warnings": core.WARNINGS, "already_seen_hidden": fresh, "note": note, "candidates": out},
@@ -87,7 +89,7 @@ def main(argv):
     if "--out" in argv:
         out_path = argv[argv.index("--out") + 1]
         try:
-            with open(out_path, "w", encoding="utf-8") as f: f.write(result)
+            with open(out_path, "w", encoding="utf-8", errors="replace") as f: f.write(result)
         except OSError: raise SystemExit(f"I can't write the file {out_path}.")
     print(result)
     if "--new-only" in argv: core.save_seen(seen)  # only once the results are really out

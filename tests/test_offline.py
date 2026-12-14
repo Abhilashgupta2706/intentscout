@@ -312,8 +312,67 @@ class HiringWork(unittest.TestCase):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts"))
         import sources
         self.assertIn("github_people", sources.REGISTRY)
-        d = json.load(open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json")))
+        with open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json"), encoding="utf-8") as f: d = json.load(f)
         self.assertIn("github_people", d["sources"])
         self.assertIn("not a job post", d["rubric"])
+
+
+class PanelFindings(unittest.TestCase):
+    def test_phrases(self):
+        for text, preset, topic in (("hire react dev", "hiring", "react developer"), ("need a waiter", "hiring", "waiter"),
+                                    ("i have no clients", "selling", None), ("any1 hiring freshers pls", "jobs", None),
+                                    ("not looking for work, hiring a designer", "hiring", None), ("electrician jobs", "jobs", "electrician"),
+                                    ("remote react jobs", "jobs", "remote react"), ("help me find a job", "jobs", ""),
+                                    ("koi plumber chahiye", "hiring", "plumber"), ("looking for work as electrician", "jobs", "electrician")):
+            r = route(text)
+            self.assertEqual(r["preset"], preset, text)
+            if topic is not None: self.assertEqual(r["topic"], topic, text)
+        self.assertNotEqual(route("want to hire me?")["preset"], "hiring")
+    def test_contacts_and_tags(self):
+        for s in ("john [at] gmail.com", "john(at)gmail(dot)com", "john @ gmail.com", "2024-03-01 - 415-555-2671"):
+            t = core.clean(s); self.assertIn("removed]", t, s); self.assertNotIn("gmail", t); self.assertNotIn("2671", t)
+        self.assertEqual(core.clean("salary <100k, remote > office"), "salary <100k, remote > office")
+    def test_matches_past_400_chars_but_outputs_400(self):
+        it = core.item("x", "job", "word " * 200 + "kubernetes", "u1")
+        out = prefilter([it], {"queries": ["kubernetes"]}, 5)
+        self.assertEqual(len(out), 1); self.assertEqual(len(out[0]["text"]), 400)
+    def test_filler_words_do_not_match(self):
+        self.assertEqual(prefilter([core.item("x", "it is on to an end", "", "u1")], {"queries": ["looking to buy an art"]}, 5), [])
+
+class SecondRound(unittest.TestCase):
+    def test_one_long_source_cannot_crowd_out_others(self):
+        its = [core.item("hn_hiring", "python remote backend", "", f"h{i}") for i in range(10)] + [core.item("ats", "python", "", "a1")]
+        out = prefilter(its, {"queries": ["python remote backend"]}, 4)
+        self.assertEqual(sum(i["source"] == "ats" for i in out), 1); self.assertEqual(len(out), 4)
+        self.assertNotIn("_turn", out[0])
+    def test_every_route_carries_the_tip(self):
+        for t in ("help", "find jobs", "2", "zzz"): self.assertIn("Lean Token", route(t)["tip"])
+
+class FinalReview(unittest.TestCase):
+    def test_many_dates_do_not_crash(self):
+        core.clean("2024-01-01 " * 3000, 4000)
+    def test_at_in_normal_text_survives(self):
+        for s in ("We work (at) scale. Join us", "meet me @ 5.30", "pip install pkg @ 1.2.3"):
+            self.assertEqual(core.clean(s), s)
+        for s in ("john[@]gmail.com", "john{at}gmail{dot}com", "john @gmail.com", "john (at) gmail (dot) com"):
+            self.assertNotIn("gmail", core.clean(s), s)
+    def test_role_topic_is_clean(self):
+        self.assertEqual(route("not looking for a job, need a developer")["topic"], "developer")
+        self.assertEqual(route("no jobs in my town, need a plumber")["topic"], "plumber")
+        self.assertEqual(route("anyone hiring?")["others"], [])
+        self.assertEqual(route("i want to hire me a developer")["preset"], "hiring")
+        self.assertEqual(route("i have no job")["topic"], "")
+
+class HiringWorkScope(unittest.TestCase):
+    def test_github_people_only_runs_for_developer_roles(self):
+        orig, calls = sources.get, []
+        def fake(u, *a, **k):
+            calls.append(u); return json.dumps({"items": []})
+        sources.get = fake
+        try:
+            self.assertEqual(sources.github_people(["welder", "welding fabrication"], 30), [])
+            self.assertEqual(calls, [])
+            sources.github_people(["react developer"], 30); self.assertEqual(len(calls), 1)
+        finally: sources.get = orig
 
 if __name__ == "__main__": unittest.main()
