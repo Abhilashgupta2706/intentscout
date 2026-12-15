@@ -568,3 +568,15 @@ class JobsRecall(unittest.TestCase):
             self.assertEqual(sources.describe_greenhouse(items, ["react"]), 1)
             self.assertIn("React", items[0]["text"]); self.assertTrue(items[0]["described"]); self.assertNotIn("gh", items[0])
         finally: sources._json = orig
+
+
+class MustWords(unittest.TestCase):
+    def test_must_is_a_whole_word_and_related_titles_pass(self):
+        import prefilter
+        now = int(time.time())
+        mk = lambda t, tx, u: core.item("x", t, tx, u, now)
+        items = [mk("Security Engineer", "We value a proactive reaction to incidents. Remote.", "https://example.com/s"),
+                 mk("Senior Frontend Engineer", "Remote team.", "https://example.com/f"),
+                 mk("Talent network", "Senior React Engineers come in all the time", "https://example.com/t")]
+        out = prefilter.prefilter(items, {"queries": ["react developer remote", "frontend engineer"], "must": ["react"]}, 10)
+        self.assertEqual([i["url"] for i in out], ["https://example.com/f"])
