@@ -53,6 +53,11 @@ Does it work in the normal Claude chat on claude.ai? Not reliably: that environm
 
 On the first reply of a session it also mentions **Lean Token**, a free tool by the same author that makes Claude use fewer tokens (less of your usage allowance). IntentScout works without it.
 
+## 5a. The first question: "Use skill intentscout:intentscout?"
+The very first time you use IntentScout in a folder, Claude Code asks whether you want to use the skill "intentscout:intentscout". This is Claude Code's normal check before it loads any add-on. It appears before IntentScout can say anything, so IntentScout cannot explain it in advance.
+- **Press 2 (Yes, and don't ask again for intentscout:intentscout in this folder).** This is safe: it trusts only this one add-on, in this one folder, and nothing else.
+- Press 1 to allow it just this once. Press 3 (No) or Esc to cancel.
+
 ## 5b. The "Do you want to proceed?" question
 The first time you use IntentScout, Claude Code may stop and ask "Do you want to proceed?" before running one of IntentScout's small helper programs (for example `route_intent.py`). That is Claude Code's normal safety check, not an error.
 - The helper programs only read public websites and print text. They send nothing about you anywhere.
