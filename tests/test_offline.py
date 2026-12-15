@@ -458,8 +458,9 @@ class FreelanceSource(unittest.TestCase):
         def fake(u, *a, **k):
             if "author_whoishiring" in u:
                 return json.dumps({"hits": [{"objectID": "9", "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)"}]})
+            assert "query=" not in u  # no search words: Algolia would require every word
             return json.dumps({"hits": [
-                {"objectID": "1", "parent_id": 9, "comment_text": "SEEKING FREELANCER | React dev needed", "created_at_i": 5},
+                {"objectID": "1", "parent_id": 9, "comment_text": "<p>SEEKING FREELANCER | React dev needed", "created_at_i": 5},
                 {"objectID": "2", "parent_id": 9, "comment_text": "SEEKING WORK | React dev available", "created_at_i": 6}]})
         orig = sources.get; sources.get = fake
         try:

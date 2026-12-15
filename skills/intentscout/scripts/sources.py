@@ -84,9 +84,26 @@ def hn_hiring(queries, days, arg=None):
             if "willing to relocate:" not in i["text"].lower() and not i["text"].lower().startswith("seeking work")]
 
 def hn_freelance(queries, days, arg=None):
-    """Buyers only: people who wrote 'SEEKING FREELANCER' in the monthly freelancer thread."""
-    return [i for i in _hn_thread_comments("Seeking freelancer", "hn_freelance", queries)
-            if re.match(r"\W*seeking\s+freelancer", i["text"], re.I)]
+    """Buyers only: people who wrote 'SEEKING FREELANCER' in the monthly freelancer thread.
+    Reads the thread itself (up to 300 comments, no search words) and lets the filter match locally,
+    because Algolia needs every search word to appear and long phrases found nothing."""
+    story = _hn_thread("Seeking freelancer")
+    if not story:
+        warn("Could not find the latest Hacker News thread 'Seeking freelancer'.")
+        return []
+    out = []
+    for page in range(3):
+        url = f"https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_{story['objectID']}&hitsPerPage=100&page={page}"
+        hits = _json(url).get("hits") or []
+        for h in hits:
+            try:
+                if str(h.get("parent_id")) != str(story["objectID"]): continue
+                if not re.match(r"\W*seeking\s+freelancer", re.sub(r"<[^>]+>", " ", h.get("comment_text") or ""), re.I): continue
+                _add(out, "hn_freelance", story.get("title", "hn_freelance"), h.get("comment_text", ""),
+                     f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"), author_url=_hn_user(h))
+            except BAD: continue
+        if len(hits) < 100: break
+    return out
 
 def hn_wants_hired(queries, days, arg=None):
     return _hn_thread_comments("Who wants to be hired", "hn_wants_hired", queries)
