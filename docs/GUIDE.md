@@ -119,3 +119,11 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 
 ## 10. Report a problem
 Open an issue at https://github.com/Abhilashgupta2706/intentscout/issues . Do not paste anyone's private details. For a security problem, read `SECURITY.md` first.
+
+
+## For script users: running Claude without prompts
+In a plain `claude -p "..."` run there is nobody to answer permission prompts, so the skill is denied. Allow it up front, for example:
+
+`claude -p "find remote react jobs outside India" --allowedTools "Skill(intentscout)" "Bash(python:*)" "Read"`
+
+In a normal interactive session you do not need this; Claude Code asks, and the section on permission questions above says what to press.
