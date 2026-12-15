@@ -34,7 +34,7 @@ Sources are mostly remote and tech. If the request is local or trade work (elect
 If something essential is missing (what exactly, remote/location, what you sell), ask ONE short question with a default so "go" works. Skip it if the text is already clear.
 
 ## 3. Spec and run
-Prepare the search spec per `schemas/search_spec.json` (do not write it to a file): 2-5 short `queries` with synonyms and paraphrases (e.g. "anyone recommend", "looking for", "alternative to"), plus `must`, `exclude`, `recency_days`. Then:
+Prepare the search spec per `schemas/search_spec.json` (do not write it to a file): `preset` (from the router), 2-5 short `queries` with synonyms and paraphrases (e.g. "anyone recommend", "looking for", "alternative to"), plus `must`, `exclude`, `recency_days`. Minimal example: `{"preset":"hiring","queries":["react developer available for hire"],"must":["react"]}` (`intent` is optional). Then:
 `python "<skill folder>/scripts/run_search.py" - --out candidates.json` with the spec JSON given on stdin (a here-document: `<<'EOF'` ... `EOF`) (the same JSON is printed, so do not read the file again; add `--new-only` to hide links seen before; `--dry-run` for a cost estimate; `--forget` clears history and cache). Python 3.8+, no packages.
 
 ## 4. Rank

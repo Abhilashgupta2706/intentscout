@@ -434,4 +434,10 @@ class RankedShape(unittest.TestCase):
         r = {"picks": [{"id": "1", "bucket": "exact", "quote": "hello world quote here"}]}
         self.assertEqual(len(verify_quotes.verify(c, r)[0]), 1)
 
+class IntentOptional(unittest.TestCase):
+    def test_intent_defaults(self):
+        spec = {"preset": "hiring", "queries": ["react dev"]}
+        run_search.validate(spec); self.assertEqual(spec["intent"], "react dev")
+        with self.assertRaises(SystemExit): run_search.validate({"queries": ["a"]})
+
 if __name__ == "__main__": unittest.main()

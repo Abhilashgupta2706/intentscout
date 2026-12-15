@@ -14,8 +14,11 @@ EXAMPLE = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python
 PRESET_NAMES = ("selling", "jobs", "hiring", "buying", "generic")
 
 def validate(spec):
-    for k in ("intent", "preset", "queries"):
-        if k not in spec: raise SystemExit(f"spec missing '{k}'")
+    for k in ("preset", "queries"):
+        if k not in spec: raise SystemExit(f"spec missing '{k}' (use the preset name from the router, for example \"hiring\")")
+    if not isinstance(spec.get("intent"), str) or not spec["intent"].strip():  # optional: default to the first query
+        q0 = spec["queries"][0] if isinstance(spec["queries"], list) and spec["queries"] and isinstance(spec["queries"][0], str) else "search"
+        spec["intent"] = q0[:500]
     if spec["preset"] not in PRESET_NAMES: raise SystemExit("preset must be one of: " + ", ".join(PRESET_NAMES))
     q = spec["queries"]
     if not isinstance(q, list) or not 1 <= len(q) <= 6 or not all(isinstance(x, str) and x.strip() for x in q):
