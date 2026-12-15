@@ -24,6 +24,14 @@ class Blocked(Exception):
     pass
 
 
+class Unreachable(Blocked):
+    """The connection itself failed (offline, or a sandbox that only allows some websites)."""
+
+
+FETCHED = []      # hosts that answered a live request this run
+UNREACHABLE = []  # hosts the connection to failed this run
+
+
 class Schema(Blocked):
     """The site answered, but not in the shape we expect: the source probably changed. Never shown as an empty result."""
 
@@ -144,9 +152,11 @@ def get(url, headers=None, timeout=15, use_cache=True):
             raise Blocked(f"{host} blocked or rate-limited us (HTTP {e.code})")
         raise Blocked(f"{host} returned HTTP {e.code}")
     except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
-        raise Blocked(f"could not reach {host} (network blocked or offline)")
+        if host not in UNREACHABLE: UNREACHABLE.append(host)
+        raise Unreachable(f"could not reach {host} (network blocked or offline)")
     finally:
         _last[host] = time.time()
+    if host not in FETCHED: FETCHED.append(host)
     if len(raw) > MAX_BYTES:
         raise Blocked(f"{host} sent too much data")
     body = raw.decode("utf-8", "replace")

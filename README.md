@@ -25,7 +25,7 @@ Scripts filter and cap results (about 30 short items) before the AI sees anythin
 ```
 npx skills add Abhilashgupta2706/intentscout
 ```
-or `/plugin marketplace add Abhilashgupta2706/intentscout` then `/plugin install intentscout`, or copy `skills/intentscout` into `~/.claude/skills/intentscout`. Commands: `/intentscout:find` and `/intentscout:help`. Or just type, for example: `find jobs python remote`. Needs Python 3.8+ (on Windows the command is `python` or `py`, not `python3`). On claude.ai the sandbox may block the sources.
+or `/plugin marketplace add Abhilashgupta2706/intentscout` then `/plugin install intentscout`, or copy `skills/intentscout` into `~/.claude/skills/intentscout`. Commands: `/intentscout:find` and `/intentscout:help`. Or just type, for example: `find jobs python remote`. Needs Python 3.8+ (on Windows the command is `python` or `py`, not `python3`). **Claude.ai chat:** run `python tools/build_skill_zip.py`, upload the zip in Settings > Capabilities > Skills, and allow the source websites for code execution; by default the chat blocks them, and IntentScout then says "No website could be reached from here" instead of showing empty results. Steps: [docs/GUIDE.md](docs/GUIDE.md), "Using it in Claude.ai chat". Not yet confirmed by a live test in a signed-in account.
 
 ## What it is not
 Not a monitoring service: no alerts, no scheduling, no dashboards. Not LinkedIn or X coverage. Free public sources are thin, so some runs honestly say "nothing fresh found". It reports what it searched and what was skipped.

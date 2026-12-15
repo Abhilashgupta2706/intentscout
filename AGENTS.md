@@ -18,6 +18,7 @@ A free, read-only Claude skill (with a thin plugin wrapper) that turns plain tex
 | `skills/intentscout/scripts/doctor.py` | Live health check, one request per source |
 | `skills/intentscout/presets/`, `data/` | Preset definitions, job-board slugs, places |
 | `skills/intentscout/references/safety.md` | The safety rules and the per-source notes |
+| `tools/build_skill_zip.py` | Builds the zip to upload as a skill in Claude.ai chat |
 | `tests/` | Offline tests (fixtures, no network); `tests/eval/` precision check |
 
 ## Test

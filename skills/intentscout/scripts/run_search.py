@@ -13,6 +13,9 @@ EXAMPLE = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python
            "hiring": "'I need to hire a React developer'", "buying": "'is there invoice software'"}
 PRESET_NAMES = ("selling", "jobs", "hiring", "buying", "generic")
 
+NETWORK_NOTE = ("No website could be reached from here, so nothing was searched. This usually means the place Claude is running code (for example the chat on claude.ai) only allows some websites. "
+                "Nothing is wrong with your request. Use Claude Code on your computer, or turn on internet access for code in Claude settings and add these websites: " + ", ".join(sorted(core.BUILTIN_HOSTS)) + ". See docs/GUIDE.md, section 'Using it in Claude.ai chat'.")
+
 def validate(spec):
     for k in ("preset", "queries"):
         if k not in spec: raise SystemExit(f"spec missing '{k}' (use the preset name from the router, for example \"hiring\")")
@@ -151,7 +154,10 @@ def main(argv):
     note = None
     if where and out and not any(i.get("local") for i in out):
         notes.append(f"None of these results names {' or '.join(location.label(w) for w in where)}, so they are global; check each one before assuming it is local.")
-    if status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
+    network_blocked = bool(core.UNREACHABLE) and not core.FETCHED  # not one live request got through
+    if network_blocked:
+        note = NETWORK_NOTE
+    elif status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
         if any(k in str(v) for v in status.values() for k in ("deny-list", "not a usable", "robots.txt", "not on the allowlist")):
             note = "Those addresses were refused: they are not https, are on the never-request list, or the site's robots.txt does not allow automated reads. See the status lines."
         else:
@@ -165,7 +171,7 @@ def main(argv):
     result = json.dumps({"echo": echo, "preset": spec["preset"], "location": {"where": where, "not_where": not_where} if (where or not_where) else "worldwide", "region_notes": notes, "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
                          "searched": {"left_out": left_out or None, "sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
                          "attribution": [ATTRIBUTION[k] for k in ATTRIBUTION if k in used],
-                         "warnings": core.WARNINGS, "already_seen_hidden": fresh, "note": note, "candidates": out},
+                         "warnings": core.WARNINGS, "already_seen_hidden": fresh, "network_blocked": network_blocked, "note": note, "candidates": out},
                         ensure_ascii=False)
     if "--out" in argv:
         out_path = argv[argv.index("--out") + 1]

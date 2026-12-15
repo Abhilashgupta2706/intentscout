@@ -58,7 +58,18 @@ or inside Claude Code:
 
 Then start Claude Code and type, for example: `/intentscout:find need a react dev` or just `find jobs python remote`.
 
-Does it work in the normal Claude chat on claude.ai? Not reliably: that environment often blocks the websites IntentScout reads. Claude Code on your own computer is the supported way.
+### Using it in Claude.ai chat (the normal Claude website and app)
+It can run there, but only if you let Claude's code reach the websites IntentScout reads. By default the chat only allows software-download sites, so a search finds nothing and IntentScout tells you so in plain words ("No website could be reached from here") instead of pretending there were no results. This has not been confirmed by a live test in a signed-in claude.ai account; the steps below follow Anthropic's documentation, and the menu names may differ a little on your plan.
+
+1. Get the file `intentscout-skill.zip`. Either download it from the Releases page, or build it yourself: with Python installed, run `python tools/build_skill_zip.py` in the downloaded project folder.
+2. In claude.ai open **Settings > Capabilities**. Turn on **Code execution and file creation** (on some screens it is called **Create and edit files**).
+3. In the same Settings page find the **Skills** section and upload the zip (**Upload skill**). Switch the skill on.
+4. Allow the websites. In the same Capabilities page turn on internet access for code (**Allow network egress** or **Use the internet while making files**). Then, where it offers **Allowed websites** (or **Additional allowed domains**), add these, one at a time, or pick **Any website**: `hn.algolia.com`, `api.github.com`, `weworkremotely.com`, `remotive.com`, `www.arbeitnow.com`, `boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`, `www.contractsfinder.service.gov.uk`, `api.stackexchange.com`, `mastodon.social`, `www.reddit.com`. The Free plan may not offer **Allowed websites** at all.
+5. Team and Enterprise plans: only an organisation owner can change this, in **Organization settings > Capabilities** (**Domain allowlist**). Ask them to add the same websites.
+6. Start a new chat and type, for example: `find jobs python remote`.
+
+If you cannot change these settings, use Claude Code on your own computer, which has no such limit. Everything else (the rules, what is never done) is the same in chat.
+
 
 ## 5. Step-by-step first run
 1. Open a terminal (PowerShell on Windows) in any folder.
