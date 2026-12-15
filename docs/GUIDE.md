@@ -1,0 +1,88 @@
+# IntentScout: the plain guide
+
+You do not need to be technical to use this. Read this page once and you can do everything yourself.
+
+## 1. What is IntentScout?
+IntentScout is a free add-on for Claude. You tell it, in your own words, what you want. It searches a few free public websites and gives you a short list of matching posts, newest first.
+
+It is **read-only**. It only reads public pages. It never posts, comments, messages anyone, signs in anywhere or contacts anyone. It never opens LinkedIn, X (Twitter), Indeed, Glassdoor, Upwork or Fiverr.
+
+## 2. The four things you can ask for
+| You want to... | Type something like | How good is it today |
+|---|---|---|
+| **Find clients** (people who need what you sell) | `find clients for my web design studio` | Experimental. Often finds little. |
+| **Find jobs** | `find jobs python remote` | The best one. Mostly remote and tech jobs. |
+| **Hire people** | `I need to hire a React developer` | Experimental. Shows only people who posted that they are available for work. |
+| **Find software** | `is there invoice software` | Experimental. |
+
+You do not have to use these exact words. "lookin 4 ppl to buy my art" or "need a plumber" also work. If it cannot tell what you mean, it shows you the four options. Type `help` at any time.
+
+## 3. What you get back
+Each result shows:
+- **How old it is** (for example "3 days ago"). Newest results come first.
+- **Exact** or **Might be it.** *Exact* means the post clearly says what you asked for. *Might be it* means it is related, so check it yourself.
+- **A short brief:** one or two sentences built only from what the post itself says. Nothing is looked up about the person anywhere else.
+- **A quote** copied word for word from the post. IntentScout checks that the quote really is in the post, so it cannot invent one.
+- **More links** you can click if you want to read more: the post itself, the poster's profile page on the same website, and any links the poster wrote in their own post (for example their portfolio).
+
+Links are only for you to click. IntentScout never opens them and never contacts anyone. If you want to contact someone, do it yourself and be polite. Follow each website's rules and the law where you live.
+
+## 4. Install it (once)
+You need **Claude Code** (Anthropic's app for working with Claude on your computer) and **Python 3.8 or newer** installed. On Windows, open PowerShell. Then run one of these:
+
+```
+npx skills add Abhilashgupta2706/intentscout
+```
+or inside Claude Code:
+```
+/plugin marketplace add Abhilashgupta2706/intentscout
+/plugin install intentscout
+```
+
+Then start Claude Code and type, for example: `/intentscout:find need a react dev` or just `find jobs python remote`.
+
+Does it work in the normal Claude chat on claude.ai? Not reliably: that environment often blocks the websites IntentScout reads. Claude Code on your own computer is the supported way.
+
+## 5. Step-by-step first run
+1. Open a terminal (PowerShell on Windows) in any folder.
+2. Type `claude` and press Enter.
+3. Type `help`. You will see the four options.
+4. Type one request, for example `find jobs python remote`.
+5. If it asks one question, answer it in plain words (or type `go`).
+6. Read the results. Click the links you like.
+
+On the first reply of a session it also mentions **Lean Token**, a free tool by the same author that makes Claude use fewer tokens (less of your usage allowance). IntentScout works without it.
+
+## 6. Things to know (honest limits)
+- **Free sources are thin.** Some searches find nothing. It then says so and tells you what it searched.
+- **Mostly remote and tech work.** Local trades (plumber, welder, electrician) rarely appear. For those, a local directory is faster.
+- **Find clients is the weakest.** Reddit, where buyers post, often blocks this kind of access, so you may get only Hacker News.
+- **Not a monitor.** No alerts, no schedules. You run it when you want.
+- **English works best.** Common shorthand and some Hindi-English words are understood.
+- Emails and phone numbers are removed from what it shows, but this is pattern-based, so a rare one may slip through. Names and handles are not removed.
+
+## 7. Privacy and safety in simple words
+- It reads public posts only and keeps no account or login.
+- It saves a small list of links you have already seen in a folder called `.intentscout` in your home folder, only if you ask for "new only". Delete that folder any time, or run with `--forget`.
+- It also leaves working files named `search_spec.json`, `candidates.json` and `ranked.json` in your current folder. They are safe to delete.
+- Contact links (WhatsApp, Telegram, Discord and similar) are never shown as reference links.
+- Details for developers: `SECURITY.md` and `skills/intentscout/references/safety.md`.
+
+## 8. If something goes wrong
+| What you see | What to do |
+|---|---|
+| "Nothing fresh found" | Use broader words, or ask again later. This is normal for some topics. |
+| "Reddit blocked us" or "all sources blocked" | Try again later or from a home internet connection (not a work or cloud network). |
+| `python` not found | Install Python 3.8+. On Windows try `py` instead of `python`. |
+| It does not understand you | Type `help` and use one of the four starter phrases. |
+| You want to see old results again | Ask Claude to clear your search history (it runs `--forget`), or delete the `.intentscout` folder. |
+
+## 9. Words explained
+- **Read-only:** it only looks; it never writes or sends anything anywhere.
+- **Source:** a public website it reads, such as Hacker News, GitHub, Reddit, remote job feeds and company job boards.
+- **Experimental:** works, but has not been measured for quality yet.
+- **Brief:** the short summary under each result.
+- **Token:** the unit Claude counts when it reads and writes. Fewer tokens means less of your allowance used.
+
+## 10. Report a problem
+Open an issue at https://github.com/Abhilashgupta2706/intentscout/issues . Do not paste anyone's private details. For a security problem, read `SECURITY.md` first.
