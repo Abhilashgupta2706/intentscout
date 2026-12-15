@@ -31,6 +31,17 @@ def _terms(strings):
 def _has_word(word, blob):
     return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", blob) is not None
 
+def _window(text, terms, size=400):
+    """Keep 400 characters, but centred on the first matching word, so a skill named deep in a long post can still be quoted."""
+    if len(text) <= size: return text
+    low, pos = text.lower(), None
+    for t in terms:
+        m = re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", low)
+        if m and (pos is None or m.start() < pos): pos = m.start()
+    if pos is None or pos < size - 60: return text[:size]
+    start = max(0, min(pos - 150, len(text) - (size - 3)))
+    return "..." + text[start:start + size - 3]
+
 def prefilter(items, spec, cap, days=None, now=None):
     now = now or time.time()
     must = [m.lower() for m in spec.get("must", []) if isinstance(m, str) and m.strip()]
@@ -73,6 +84,6 @@ def prefilter(items, spec, cap, days=None, now=None):
     for it in scored: del it["_turn"]
     top.sort(key=lambda x: (not x.get("local") if where else 0, -(x.get("ts") or 0)))   # a named place: local first; always newest first within a group, undated last
     for it in top:
-        it["text"] = it["text"][:400]
+        it["text"] = _window(it["text"], must or sorted(key_terms))
         it["age_days"] = None if not it.get("ts") else max(0, int((now - it["ts"]) // 86400))
     return top

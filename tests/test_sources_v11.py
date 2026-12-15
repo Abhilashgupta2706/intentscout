@@ -580,3 +580,12 @@ class MustWords(unittest.TestCase):
                  mk("Talent network", "Senior React Engineers come in all the time", "https://example.com/t")]
         out = prefilter.prefilter(items, {"queries": ["react developer remote", "frontend engineer"], "must": ["react"]}, 10)
         self.assertEqual([i["url"] for i in out], ["https://example.com/f"])
+
+
+class TextWindow(unittest.TestCase):
+    def test_skill_deep_in_a_long_post_stays_quotable(self):
+        import prefilter
+        long = "Company overview. " * 60 + "We build UIs with React and TypeScript. " + "More text. " * 30
+        i = core.item("lever", "Engineer", long, "https://example.com/l", int(time.time()))
+        out = prefilter.prefilter([i], {"queries": ["react developer"], "must": ["react"]}, 5)
+        self.assertIn("React and TypeScript", out[0]["text"]); self.assertLessEqual(len(out[0]["text"]), 400)
