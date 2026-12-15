@@ -5,8 +5,8 @@ import json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core, location
 from core import Blocked
-from sources import REGISTRY, ATTRIBUTION, feeds_file
-from prefilter import prefilter
+from sources import REGISTRY, ATTRIBUTION, feeds_file, describe_greenhouse
+from prefilter import prefilter, _terms, GENERIC
 
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "presets")
 EXAMPLE = {"selling": "'find clients for my bakery'", "jobs": "'find jobs python remote'",
@@ -65,6 +65,10 @@ def flag_spec(argv):
             try: spec[k] = int(spec[k])
             except ValueError: raise SystemExit(f"{k} must be a whole number")
     return spec
+
+def _key_words(spec):
+    t = _terms(spec['queries'] + list(spec.get('nice', [])))
+    return (t - GENERIC) or t
 
 def region_notes(preset, where, not_where, left_out):
     """Plain sentences about what a named place changes. Nothing is said when no place was named."""
@@ -134,9 +138,12 @@ def main(argv):
         items = [i for i in items if core.url_hash(i["url"]) not in seen]
         fresh = before - len({i["url"] for i in items})
     out = prefilter(items, spec, spec["max_items"], days)
+    described = describe_greenhouse(out, sorted(_key_words(spec))) if any(i.get("gh") for i in out) else 0
+    for it in out: it.pop("gh", None)
     if "--new-only" in argv:
         for i in out: seen[core.url_hash(i["url"])] = now
     for it in out: it.pop("_score", None); it.pop("rank_boost", None); it.pop("region", None)
+    if described: notes.append(f"Read the full description of {described} company job listings so their skills could be checked.")
     health = core.record_health({k.partition(":")[0]: v for k, v in status.items()})
     for name, n in health.items():
         if n >= 3: core.warn(f"{name} has found nothing {n} runs in a row. It may have changed or just be quiet; run doctor.py to check it.")

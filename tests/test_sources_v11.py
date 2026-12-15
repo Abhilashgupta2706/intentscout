@@ -536,3 +536,35 @@ class TenderRouting(unittest.TestCase):
         import route_intent
         for t in ("find government tenders for my web design studio", "uk public tenders for software", "any procurement notices for IT"):
             self.assertEqual(route_intent.route(t)["preset"], "selling", t)
+
+
+class JobsRecall(unittest.TestCase):
+    def pf(self, items, queries=("react developer remote",)):
+        import prefilter
+        return prefilter.prefilter(items, {"queries": list(queries)}, 20)
+    def it(self, title, text, url="https://example.com/1"):
+        return core.item("greenhouse", title, text, url, int(time.time()))
+    def test_closed_roles_are_dropped(self):
+        a = self.it("Full-Stack Engineer (React)", "Remote. Applications are closed for this role.", "https://example.com/a")
+        b = self.it("React Engineer", "Remote role, open now.", "https://example.com/b")
+        self.assertEqual([i["url"] for i in self.pf([a, b])], ["https://example.com/b"])
+    def test_other_closed_wordings(self):
+        for t in ("This position has been filled.", "We are no longer accepting applications for React.", "Role is closed. React."):
+            self.assertEqual(self.pf([self.it("React dev", t)]), [], t)
+    def test_similar_titles_are_kept_as_related(self):
+        out = self.pf([self.it("Senior Frontend Engineer @ acme", "Remote, Berlin.", "https://example.com/f"), self.it("Office Manager", "Remote.", "https://example.com/o")])
+        self.assertEqual([i["url"] for i in out], ["https://example.com/f"]); self.assertTrue(out[0].get("related_title"))
+    def test_exact_skill_title_is_not_marked_related(self):
+        out = self.pf([self.it("React Engineer", "Remote.")]); self.assertFalse(out[0].get("related_title"))
+    def test_tracking_parameters_are_stripped(self):
+        i = core.item("wwr", "t", "x", "https://weworkremotely.com/remote-jobs/x-8?utm_source=rss&utm_medium=feed&utm_campaign=c&gh_jid=77")
+        self.assertEqual(i["url"], "https://weworkremotely.com/remote-jobs/x-8?gh_jid=77")
+        self.assertEqual(core.item("a", "t", "x", "https://example.com/p?utm_source=a")["url"], "https://example.com/p")
+    def test_greenhouse_description_is_read_for_kept_listings(self):
+        orig = sources._json
+        try:
+            sources._json = lambda url, headers=None: {"content": "<p>We use TypeScript and React daily.</p>"}
+            items = [{**self.it("Frontend Engineer @ acme", "Remote"), "gh": ["acme", 5]}]
+            self.assertEqual(sources.describe_greenhouse(items, ["react"]), 1)
+            self.assertIn("React", items[0]["text"]); self.assertTrue(items[0]["described"]); self.assertNotIn("gh", items[0])
+        finally: sources._json = orig

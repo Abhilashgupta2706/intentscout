@@ -286,9 +286,24 @@ def links_in(raw, limit=3):
     return out
 
 
+_TRACK = re.compile(r"^(utm_.*|fbclid|gclid|msclkid|mc_[a-z]+|ref|ref_src|referrer|source|campaign|_hsenc|_hsmi|igshid|yclid|trk|trkid)$", re.I)
+
+
+def strip_tracking(url):
+    """Remove analytics parameters (utm_*, fbclid, ...) from a link; keep the ones the page needs (e.g. gh_jid)."""
+    try:
+        p = urllib.parse.urlparse(url)
+        if not p.query: return url
+        keep = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True) if not _TRACK.match(k)]
+        return urllib.parse.urlunparse(p._replace(query=urllib.parse.urlencode(keep)))
+    except ValueError:
+        return url
+
+
 def item(source, title, text, url, ts=None, extra=None, author_url=None):
     if not isinstance(url, str) or not url.strip():
         return None  # callers drop records without a usable link
+    url = strip_tracking(url.strip())
     try:
         _p = urllib.parse.urlparse(url.strip())
         if (_p.scheme and _p.scheme not in ("http", "https")) or (_p.hostname and _denied(_p.hostname)):

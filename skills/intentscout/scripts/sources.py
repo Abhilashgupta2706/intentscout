@@ -219,7 +219,7 @@ def ats_boards(queries, days, arg=None):
     for slug in slugs.get("greenhouse", []):
         try:
             for j in _json(f"https://boards-api.greenhouse.io/v1/boards/{_slug(slug)}/jobs").get("jobs") or []:
-                try: _add(out, "greenhouse", f"{j['title']} @ {slug}", loc(j), j.get("absolute_url"), j.get("updated_at"))
+                try: _add(out, "greenhouse", f"{j['title']} @ {slug}", loc(j), j.get("absolute_url"), j.get("updated_at"), ({"gh": [_slug(slug), int(j["id"])]} if str(j.get("id", "")).isdigit() else None))
                 except BAD: continue
         except (Blocked, *BAD): bad.append(slug)
     for slug in slugs.get("lever", []):
@@ -395,3 +395,24 @@ REGISTRY = {"hn_search": hn_search, "hn_hiring": hn_hiring, "hn_wants_hired": hn
             "job_feeds": job_feeds, "ats_boards": ats_boards,
             "contracts_finder": contracts_finder, "stackexchange_softwarerecs": stackexchange_softwarerecs, "mastodon_tags": mastodon_tags,
             "own_feed": own_feed, "my_feeds": my_feeds}
+
+
+def describe_greenhouse(items, spec_terms, cap=10):
+    """Greenhouse's list has only a title and place. For the best few kept listings, read the one-job page so the skills can be checked.
+    Each fetch fails alone; text becomes a window around the first matching word. Returns how many were described."""
+    n = 0
+    for it in items:
+        gh = it.pop("gh", None)
+        if n >= cap or it.get("source") != "greenhouse" or not gh: continue
+        try:
+            d = _json(f"https://boards-api.greenhouse.io/v1/boards/{gh[0]}/jobs/{gh[1]}")
+            body = core.clean(d.get("content") or "", 6000)
+        except (Blocked, *BAD):
+            continue
+        low = body.lower()
+        pos = min([low.find(t) for t in spec_terms if t and low.find(t) >= 0] or [0])
+        start = max(0, pos - 120)
+        it["text"] = (it["text"] + ". " + body[start:start + 500])[:600]
+        it["described"] = True
+        n += 1
+    return n
