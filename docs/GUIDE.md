@@ -58,7 +58,8 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 - The helper programs only read public websites and print text. They send nothing about you anywhere.
 - Press **1 (Yes)** to allow it once. Press **2 (Yes, and don't ask again)** to stop being asked. Option 2 allows *all* `python` commands in that project, so choose it only if you are comfortable with that. If you want to be careful, keep pressing 1.
 - Press **No** (or Esc) any time. Nothing runs, and nothing is lost.
-- IntentScout's skill file lists its own three helper programs as pre-approved, which may remove the question in your version of Claude Code. If you still see it, the steps above apply.
+- IntentScout pre-approves its own three helper programs (`route_intent.py`, `run_search.py`, `verify_quotes.py`), and passes its search request without writing files, so a normal run should ask nothing. Some versions of Claude Code ignore pre-approvals from add-ons. If you still see the question, it is for one of those three helper programs, and pressing 1 (Yes) is safe each time.
+- If Claude Code ever asks to **create a file** (for example `search_spec.json`), that is an older IntentScout version. Update it, or press 1 (Yes) once; the file only holds your search words.
 
 ## 6. Things to know (honest limits)
 - **Free sources are thin.** Some searches find nothing. It then says so and tells you what it searched.
