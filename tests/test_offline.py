@@ -310,7 +310,7 @@ class HiringWork(unittest.TestCase):
     def test_no_github_people_source(self):
         self.assertNotIn("github_people", sources.REGISTRY)
         with open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json"), encoding="utf-8") as f: d = json.load(f)
-        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire|offer"])
+        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire|offer", "mastodon_tags:getfedihired+forhire+lookingforwork"])
 
 
 class PanelFindings(unittest.TestCase):

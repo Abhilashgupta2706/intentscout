@@ -15,6 +15,9 @@ It is **read-only**. It only reads public pages. It never posts, comments, messa
 | **Hire people** | `I need to hire a React developer` | Experimental. Shows only people who posted that they are available for work. |
 | **Find software** | `is there invoice software` | Experimental. |
 
+### Places: worldwide unless you say otherwise
+Nothing is limited to a country unless your message names one. Say `find jobs in India` and posts that mention India come first; say `find clients outside India` and posts that mention India are left out. It shows what it understood on the "Reading this as" line, for example `Find jobs, location: India`. It also understands "except in India", "non-India", "US based", "only Indian clients", "india me clients chahiye", "remote EU", and "I live in Pune but want jobs abroad" (which leaves India out). Only real places count: "jobs in Python" or "clients from LinkedIn" limit nothing. If a wrong guess would flip the result ("abroad" without saying from where, "Georgia", "tier 2 cities") it asks one question first. Places it knows are listed in `skills/intentscout/data/places.json`; add yours there. Free sources have no location field, so it looks for the place name in the post; a post that never names its place may still be local. If a place has no free source for something, it says so instead of padding the list (for example, public tenders exist only for the UK).
+
 You do not have to use these exact words. "lookin 4 ppl to buy my art" or "need a plumber" also work. If it cannot tell what you mean, it shows you the four options. Type `help` at any time.
 
 ## 3. What you get back
@@ -34,6 +37,12 @@ If you open one, please be responsible:
 - This guide is a reminder of good practice. It is not legal advice, and IntentScout does not make your use of the results legally compliant. You are responsible for how you use them.
 
 Links are only for you to click. IntentScout never opens them and never contacts anyone. If you want to contact someone, do it yourself and be polite. Follow each website's rules and the law where you live.
+
+### About public tenders (Find clients)
+For the UK, "Find clients" also reads **Contracts Finder**, the government's list of public tenders. A tender is a formal bid: the buyer is an organisation (a council, a company with a public contract), there is paperwork and a closing date, and many are large. Each result shows who is buying, the value in pounds, whether small businesses can bid, and when it closes. A real example from 15 December 2026: *Survey Data Processing*, buyer Ferrovial BAM Rail Systems, about £25,000, open to small businesses, closing 23 December 2026 (https://www.contractsfinder.service.gov.uk/Notice/1e88c012-cb34-4bad-8f1c-bb3b49c4d10b). Tenders are not casual leads. Read the notice and check you can meet its rules before you spend time on it. It never shows or looks up the buyer's contact person.
+
+### Your own feeds
+If there is a forum or blog you want searched, give IntentScout its RSS or Atom address. Either say it in your request, or put one address per line in a text file called `feeds.txt` inside the `.intentscout` folder in your home folder. Only `https` addresses work, the website's robots.txt is obeyed, and nothing is logged in to.
 
 ## 4. Install it (once)
 You need **Claude Code** (Anthropic's app for working with Claude on your computer) and **Python 3.8 or newer** installed. On Windows, open PowerShell. Then run one of these:
@@ -71,13 +80,14 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 - The helper programs only read public websites and print text. They send nothing about you anywhere.
 - Press **1 (Yes)** to allow it once. Press **2 (Yes, and don't ask again)** to stop being asked. Option 2 allows *all* `python` commands in that project, so choose it only if you are comfortable with that. If you want to be careful, keep pressing 1.
 - Press **No** (or Esc) any time. Nothing runs, and nothing is lost.
-- IntentScout pre-approves its own three helper programs (`route_intent.py`, `run_search.py`, `verify_quotes.py`), and passes its search request without writing files, so a normal run should ask nothing. Some versions of Claude Code ignore pre-approvals from add-ons. If you still see the question, it is for one of those three helper programs, and pressing 1 (Yes) is safe each time.
+- IntentScout pre-approves its own four helper programs (`route_intent.py`, `run_search.py`, `verify_quotes.py`, `doctor.py`), and passes its search request without writing files, so a normal run should ask nothing. Some versions of Claude Code ignore pre-approvals from add-ons. If you still see the question, it is for one of those four helper programs, and pressing 1 (Yes) is safe each time.
 - If Claude Code ever asks to **create a file** (for example `search_spec.json`), that is an older IntentScout version. Update it, or press 1 (Yes) once; the file only holds your search words.
 
 ## 6. Things to know (honest limits)
 - **Free sources are thin.** Some searches find nothing. It then says so and tells you what it searched.
 - **Mostly remote and tech work.** Local trades (plumber, welder, electrician) rarely appear. For those, a local directory is faster.
-- **Find clients is the weakest.** Reddit, where buyers post, often blocks this kind of access, so you may get only Hacker News.
+- **Find clients is the weakest.** Reddit, where buyers post, blocks this kind of access, so you get Hacker News and, for the UK only, public tenders. It will not pretend otherwise: if nothing clear turns up, it says so.
+- **Places are matched by word.** See "Places" above.
 - **Not a monitor.** No alerts, no schedules. You run it when you want.
 - **English works best.** Common shorthand and some Hindi-English words are understood.
 - Emails and phone numbers are removed from what it shows, but this is pattern-based, so a rare one may slip through. Names and handles are not removed.
@@ -92,6 +102,7 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 ## 8. If something goes wrong
 | What you see | What to do |
 |---|---|
+| A source seems broken or a result list is always empty | Ask Claude to run the health check (`doctor.py`). It prints OK, EMPTY, SCHEMA-CHANGED (the website changed, please open an issue) or BLOCKED. |
 | "Nothing fresh found" | Use broader words, or ask again later. This is normal for some topics. |
 | "Reddit blocked us" or "all sources blocked" | Try again later or from a home internet connection (not a work or cloud network). |
 | `python` not found | Install Python 3.8+. On Windows try `py` instead of `python`. |
@@ -100,7 +111,8 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 
 ## 9. Words explained
 - **Read-only:** it only looks; it never writes or sends anything anywhere.
-- **Source:** a public website it reads, such as Hacker News, GitHub, Reddit, remote job feeds and company job boards.
+- **Source:** a public website it reads, such as Hacker News, GitHub, Reddit, remote job feeds, company job boards, UK public tenders, Stack Exchange and Mastodon hashtags.
+- **Tender:** a public organisation's formal request for bids on a job or purchase.
 - **Experimental:** works, but has not been measured for quality yet.
 - **Brief:** the short summary under each result.
 - **Token:** the unit Claude counts when it reads and writes. Fewer tokens means less of your allowance used.

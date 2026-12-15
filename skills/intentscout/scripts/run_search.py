@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Read-only search runner. Input: a search_spec JSON file. Output: capped JSON, newest first.
 Usage: run_search.py SPEC.json [--out FILE] [--dry-run] [--new-only]     run_search.py --forget"""
-import json, os, sys, time
+import json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import core
+import core, location
 from core import Blocked
-from sources import REGISTRY
+from sources import REGISTRY, ATTRIBUTION, feeds_file
 from prefilter import prefilter
 
 PRESETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "presets")
@@ -36,13 +36,15 @@ def validate(spec):
             except (TypeError, ValueError, OverflowError): raise SystemExit(f"{key} must be a whole number")
     src = spec.get("sources", [])
     if not isinstance(src, list) or not all(isinstance(x, str) for x in src): raise SystemExit("sources must be a list of names")
-    for key in ("must", "nice", "exclude"):
+    for key in ("must", "nice", "exclude", "where", "not_where"):
         v = spec.get(key, [])
         spec[key] = [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+    for key in ("where", "not_where"):  # a place the user named; empty means worldwide
+        spec[key] = [re.sub(r"\s+", " ", x.strip().lower())[:40] for x in spec[key] if x.strip()][:6]
 
 def flag_spec(argv):
     """Build the spec from plain flags: --preset P --query Q (1-6x) --must W --nice W --exclude W --days N --max N --intent T --sources S"""
-    multi = {"--query": "queries", "--must": "must", "--nice": "nice", "--exclude": "exclude", "--sources": "sources"}
+    multi = {"--query": "queries", "--must": "must", "--nice": "nice", "--exclude": "exclude", "--sources": "sources", "--where": "where", "--not-where": "not_where"}
     single = {"--preset": "preset", "--intent": "intent", "--days": "recency_days", "--max": "max_items"}
     spec, i = {}, 1
     while i < len(argv):
@@ -59,6 +61,22 @@ def flag_spec(argv):
             try: spec[k] = int(spec[k])
             except ValueError: raise SystemExit(f"{k} must be a whole number")
     return spec
+
+def region_notes(preset, where, not_where, left_out):
+    """Plain sentences about what a named place changes. Nothing is said when no place was named."""
+    if not where and not not_where: return []
+    names = " and ".join(location.label(w) for w in where) if where else ""
+    out = []
+    if where:
+        out.append(f"Most free sources have no location field, so I match {names} as words in each post; results that mention it are listed first, and posts that do not mention any place may still be local.")
+    if not_where:
+        out.append("Posts that mention " + " or ".join(location.label(w) for w in not_where) + " are left out; a post that never names a place can still be from there.")
+    for src, scope in left_out.items():
+        if src == "contracts_finder":
+            out.append(f"UK public tenders were left out because {scope}." + (f" There is no free tender source for {names}, so no government buyers are shown for it." if where and preset == "selling" else ""))
+        else:
+            out.append(f"{src} was left out because {scope}.")
+    return out
 
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
@@ -84,11 +102,16 @@ def main(argv):
         preset = json.load(f)
     days = int(spec.get("recency_days") or preset["recency_days"])
     sources = spec.get("sources") or preset["sources"]
+    if not spec.get("sources") and spec["preset"] != "hiring" and os.path.exists(feeds_file()): sources = sources + ["my_feeds"]  # the user made this file on purpose
     if spec["preset"] == "hiring": sources = [x for x in sources if x in preset["sources"]] or preset["sources"]  # the hiring rule is enforced in code
     unknown = [x for x in sources if x.partition(":")[0] not in REGISTRY]
     if unknown: raise SystemExit("unknown source: " + ", ".join(unknown) + ". Known: " + ", ".join(sorted(REGISTRY)))
+    where, not_where = spec["where"], spec["not_where"]
+    left_out = {x.partition(":")[0]: location.source_scope(x.partition(":")[0]) for x in sources if not location.source_allowed(x.partition(":")[0], where, not_where)}
+    sources = [x for x in sources if x.partition(":")[0] not in left_out]
+    notes = region_notes(spec["preset"], where, not_where, left_out)
     if "--dry-run" in argv:
-        print(json.dumps({"would_query": sources, "queries": spec["queries"], "max_items": spec["max_items"],
+        print(json.dumps({"would_query": sources, "left_out": left_out, "location": {"where": where, "not_where": not_where}, "queries": spec["queries"], "max_items": spec["max_items"],
                           "est_tokens": spec["max_items"] * 130 + 800})); return
     core.purge_cache()
     items, status = [], {}
@@ -109,17 +132,27 @@ def main(argv):
     out = prefilter(items, spec, spec["max_items"], days)
     if "--new-only" in argv:
         for i in out: seen[core.url_hash(i["url"])] = now
-    for it in out: it.pop("_score", None)
+    for it in out: it.pop("_score", None); it.pop("rank_boost", None); it.pop("region", None)
+    health = core.record_health({k.partition(":")[0]: v for k, v in status.items()})
+    for name, n in health.items():
+        if n >= 3: core.warn(f"{name} has found nothing {n} runs in a row. It may have changed or just be quiet; run doctor.py to check it.")
+    used = {i["source"] for i in out}
     note = None
+    if where and out and not any(i.get("local") for i in out):
+        notes.append(f"None of these results names {' or '.join(location.label(w) for w in where)}, so they are global; check each one before assuming it is local.")
     if status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
-        note = "Every source refused or could not be reached, so nothing could be searched. Some sites block automated reads; try again later. If it keeps happening, say so in an issue."
+        if any(k in str(v) for v in status.values() for k in ("deny-list", "not a usable", "robots.txt", "not on the allowlist")):
+            note = "Those addresses were refused: they are not https, are on the never-request list, or the site's robots.txt does not allow automated reads. See the status lines."
+        else:
+            note = "Every source refused or could not be reached, so nothing could be searched. Some sites block automated reads; try again later. If it keeps happening, say so in an issue."
     elif not out and fresh:
         note = f"All {fresh} matches were already shown to you before. Run with --forget to see them again, or try new words."
     elif not out:
         note = ("Nothing fresh found. Try broader words, a longer time window, or run again later. "
                 f"Example: {EXAMPLE.get(spec['preset'], EXAMPLE['selling'])}.")
-    result = json.dumps({"preset": spec["preset"], "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
-                         "searched": {"sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
+    result = json.dumps({"preset": spec["preset"], "location": {"where": where, "not_where": not_where} if (where or not_where) else "worldwide", "region_notes": notes, "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
+                         "searched": {"left_out": left_out or None, "sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
+                         "attribution": [ATTRIBUTION[k] for k in ATTRIBUTION if k in used],
                          "warnings": core.WARNINGS, "already_seen_hidden": fresh, "note": note, "candidates": out},
                         ensure_ascii=False)
     if "--out" in argv:

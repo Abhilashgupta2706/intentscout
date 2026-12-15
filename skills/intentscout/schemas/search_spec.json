@@ -59,6 +59,20 @@
    "type": "integer",
    "minimum": 1,
    "maximum": 50
+  },
+  "where": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Places the user named (empty means worldwide). Local results are listed first; region-limited sources that do not cover them are left out."
+  },
+  "not_where": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Places to leave out: posts that name them are dropped."
   }
  }
 }

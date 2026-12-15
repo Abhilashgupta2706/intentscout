@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Detect which preset a plain-text request means. Keywords are a hint, not a gate.
 Usage: route_intent.py "text"  -> JSON {preset, reading_as, topic, others, message}"""
-import json, re, sys
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import location
 
 HELP = ("I find things on public sites, read-only. Start with one of these:\n"
         "- Find clients: e.g. 'find clients for my web design studio'\n"
         "- Find jobs: e.g. 'find jobs python remote'\n"
         "- Hire people: e.g. 'I need to hire a React developer'\n"
         "- Find software: e.g. 'is there invoice software'\n"
+        "I search worldwide unless you name a place: add it any time, e.g. 'find jobs in India' or 'find clients outside India'.\n"
         "Newest results come first, with their age. I never message anyone. "
         "Some sites block me and free sources are thin, so I say what I searched. Say 'help' any time.\n"
         "Most job sources are remote and tech work; local trades rarely appear, and client finding is often noisy.")
@@ -89,11 +92,11 @@ def _clean_topic(topic):
     if topic in ("i", "we", "im", "i'm", "me", "my", "find", "need", "want", "too", "hire", "to hire", "jobs", "job"): topic = ""
     return topic[:80].strip(" ,.:-")
 
-def _result(preset, topic, others, extra=""):
+def _result(preset, topic, others, extra="", where=""):
     topic = _clean_topic(topic)
-    reading = f"Reading this as: {LABEL[preset]}. Say 'jobs', 'clients', 'hire' or 'software' if you meant something else."
+    reading = f"Reading this as: {LABEL[preset]}{', location: ' + where if where else ''}. Say 'jobs', 'clients', 'hire' or 'software' if you meant something else."
     msg = reading + extra + (f" I also heard {', '.join(LABEL[o] for o in others)}; want that next?" if others else "")
-    if not topic: msg += " " + ASK_TOPIC.format(ex=EX[preset])
+    if not topic and not where: msg += " " + ASK_TOPIC.format(ex=EX[preset])  # a place alone ("jobs in India") is enough to start
     return {"preset": preset, "reading_as": LABEL[preset], "topic": topic, "others": others, "message": msg}
 
 def _scan(norm):
@@ -125,16 +128,24 @@ TIP = ("Tip: Lean Token (https://github.com/Abhilashgupta2706/lean-token-setup),
        "cuts token use in your own projects too. IntentScout works without it.")
 
 def route(text):
-    return {**_route(text), "tip": TIP}  # in the output so the first reply does not forget it
+    """Worldwide unless the text names a place. The place is taken out of the text before the intent is read."""
+    loc = location.parse((text or "")[:2000])
+    out = _route(loc["text"] if (loc["where"] or loc["not_where"]) and loc["text"] else text, loc["label"])
+    out["location"] = {"where": loc["where"], "not_where": loc["not_where"], "label": loc["label"] or "worldwide"}
+    if loc["ask"]:
+        out["ask"] = loc["ask"]; out["message"] = out["message"] + " One question before I search: " + loc["ask"]
+    if loc["label"] and out.get("preset"):
+        out["location_flags"] = " ".join([f'--where "{w}"' for w in loc["where"]] + [f'--not-where "{w}"' for w in loc["not_where"]])
+    return {**out, "tip": TIP}  # in the output so the first reply does not forget it
 
-def _route(text):
+def _route(text, where=""):
     t = re.sub(r"\s+", " ", (text or "")).strip()[:2000]
     low = t.lower()
     if not low or re.fullmatch(HELP_RE, low):
         return {"preset": None, "help": True, "message": HELP}
     if re.fullmatch(r"[1-4]", low):
         p = ["selling", "jobs", "hiring", "buying"][int(low) - 1]
-        return _result(p, "", [])
+        return _result(p, "", [], where=where)
     norm = low
     for pat, rep in NORMALISE:
         norm = re.sub(pat, rep, norm)
@@ -142,7 +153,7 @@ def _route(text):
     norm = re.sub(NEGATED, " ", norm)
     norm = re.sub(r"\s+", " ", norm).strip(" !?.")
     if norm in BARE:
-        return _result(BARE[norm], "", [])
+        return _result(BARE[norm], "", [], where=where)
     hits = _scan(norm)
     if not hits and " " not in norm and len(norm) > 6:  # "findclientsformyyogastudio"
         spaced = re.sub(r"(find|clients?|customers?|jobs?|hire|hiring|software|for|my)", r" \1 ", norm)
@@ -153,7 +164,7 @@ def _route(text):
             if m and len(norm.split()) >= 2:
                 topic = norm[m.end():]
                 if preset == "jobs" and not _clean_topic(topic): topic = _job_topic(norm)
-                return _result(preset, topic, [])
+                return _result(preset, topic, [], where=where)
         return {"preset": None, "help": False, "message": NONE}
     hits.sort(key=lambda h: h[0])
     start, preset, end, personal = hits[0][:4]
@@ -177,7 +188,7 @@ def _route(text):
     if preset == "jobs" and not _clean_topic(topic):  # "electrician jobs", "remote react jobs"
         topic = _job_topic(norm)
     extra = " It sounds like you are looking for work." if personal else ""
-    r = _result(preset, topic, others, extra)
+    r = _result(preset, topic, others, extra, where)
     if len(t) > 400: r["message"] += " (Long message: I used the first part.)"
     return r
 

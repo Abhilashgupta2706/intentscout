@@ -1,0 +1,3096 @@
+{
+ "_note": "Place names for location.py. Edit this file to add places: key = canonical lowercase name; aliases are matched as whole words (lowercase). 'ambiguous' names are never matched in post text and must be capitalised in a request.",
+ "places": {
+  "india": {
+   "type": "country",
+   "label": "India",
+   "aliases": [
+    "bharat",
+    "hindustan",
+    "india"
+   ],
+   "adjectives": [
+    "indian"
+   ]
+  },
+  "uk": {
+   "type": "country",
+   "label": "the UK",
+   "aliases": [
+    "britain",
+    "england",
+    "great britain",
+    "northern ireland",
+    "scotland",
+    "u.k.",
+    "uk",
+    "united kingdom",
+    "wales"
+   ],
+   "adjectives": [
+    "british"
+   ]
+  },
+  "us": {
+   "type": "country",
+   "label": "the US",
+   "aliases": [
+    "america",
+    "states-based",
+    "stateside",
+    "united states",
+    "united states of america",
+    "us only",
+    "us-based",
+    "usa"
+   ],
+   "adjectives": [
+    "american"
+   ]
+  },
+  "canada": {
+   "type": "country",
+   "label": "Canada",
+   "aliases": [
+    "canada"
+   ],
+   "adjectives": [
+    "canadian"
+   ]
+  },
+  "australia": {
+   "type": "country",
+   "label": "Australia",
+   "aliases": [
+    "australia"
+   ],
+   "adjectives": [
+    "australian"
+   ]
+  },
+  "new zealand": {
+   "type": "country",
+   "label": "New Zealand",
+   "aliases": [
+    "new zealand",
+    "nz"
+   ],
+   "adjectives": []
+  },
+  "germany": {
+   "type": "country",
+   "label": "Germany",
+   "aliases": [
+    "deutschland",
+    "germany"
+   ],
+   "adjectives": [
+    "german"
+   ]
+  },
+  "france": {
+   "type": "country",
+   "label": "France",
+   "aliases": [
+    "france"
+   ],
+   "adjectives": [
+    "french"
+   ]
+  },
+  "spain": {
+   "type": "country",
+   "label": "Spain",
+   "aliases": [
+    "spain"
+   ],
+   "adjectives": [
+    "spanish"
+   ]
+  },
+  "italy": {
+   "type": "country",
+   "label": "Italy",
+   "aliases": [
+    "italy"
+   ],
+   "adjectives": [
+    "italian"
+   ]
+  },
+  "netherlands": {
+   "type": "country",
+   "label": "the Netherlands",
+   "aliases": [
+    "holland",
+    "netherlands"
+   ],
+   "adjectives": [
+    "dutch"
+   ]
+  },
+  "ireland": {
+   "type": "country",
+   "label": "Ireland",
+   "aliases": [
+    "ireland"
+   ],
+   "adjectives": [
+    "irish"
+   ]
+  },
+  "portugal": {
+   "type": "country",
+   "label": "Portugal",
+   "aliases": [
+    "portugal"
+   ],
+   "adjectives": [
+    "portuguese"
+   ]
+  },
+  "poland": {
+   "type": "country",
+   "label": "Poland",
+   "aliases": [
+    "poland"
+   ],
+   "adjectives": [
+    "polish"
+   ]
+  },
+  "sweden": {
+   "type": "country",
+   "label": "Sweden",
+   "aliases": [
+    "sweden"
+   ],
+   "adjectives": [
+    "swedish"
+   ]
+  },
+  "norway": {
+   "type": "country",
+   "label": "Norway",
+   "aliases": [
+    "norway"
+   ],
+   "adjectives": [
+    "norwegian"
+   ]
+  },
+  "denmark": {
+   "type": "country",
+   "label": "Denmark",
+   "aliases": [
+    "denmark"
+   ],
+   "adjectives": [
+    "danish"
+   ]
+  },
+  "finland": {
+   "type": "country",
+   "label": "Finland",
+   "aliases": [
+    "finland"
+   ],
+   "adjectives": [
+    "finnish"
+   ]
+  },
+  "belgium": {
+   "type": "country",
+   "label": "Belgium",
+   "aliases": [
+    "belgium"
+   ],
+   "adjectives": [
+    "belgian"
+   ]
+  },
+  "austria": {
+   "type": "country",
+   "label": "Austria",
+   "aliases": [
+    "austria"
+   ],
+   "adjectives": [
+    "austrian"
+   ]
+  },
+  "switzerland": {
+   "type": "country",
+   "label": "Switzerland",
+   "aliases": [
+    "switzerland"
+   ],
+   "adjectives": [
+    "swiss"
+   ]
+  },
+  "czechia": {
+   "type": "country",
+   "label": "Czechia",
+   "aliases": [
+    "czech",
+    "czech republic",
+    "czechia"
+   ],
+   "adjectives": []
+  },
+  "romania": {
+   "type": "country",
+   "label": "Romania",
+   "aliases": [
+    "romania"
+   ],
+   "adjectives": [
+    "romanian"
+   ]
+  },
+  "greece": {
+   "type": "country",
+   "label": "Greece",
+   "aliases": [
+    "greece"
+   ],
+   "adjectives": [
+    "greek"
+   ]
+  },
+  "hungary": {
+   "type": "country",
+   "label": "Hungary",
+   "aliases": [
+    "hungary"
+   ],
+   "adjectives": [
+    "hungarian"
+   ]
+  },
+  "bulgaria": {
+   "type": "country",
+   "label": "Bulgaria",
+   "aliases": [
+    "bulgaria"
+   ],
+   "adjectives": []
+  },
+  "croatia": {
+   "type": "country",
+   "label": "Croatia",
+   "aliases": [
+    "croatia"
+   ],
+   "adjectives": []
+  },
+  "serbia": {
+   "type": "country",
+   "label": "Serbia",
+   "aliases": [
+    "serbia"
+   ],
+   "adjectives": []
+  },
+  "slovakia": {
+   "type": "country",
+   "label": "Slovakia",
+   "aliases": [
+    "slovakia"
+   ],
+   "adjectives": []
+  },
+  "slovenia": {
+   "type": "country",
+   "label": "Slovenia",
+   "aliases": [
+    "slovenia"
+   ],
+   "adjectives": []
+  },
+  "estonia": {
+   "type": "country",
+   "label": "Estonia",
+   "aliases": [
+    "estonia"
+   ],
+   "adjectives": []
+  },
+  "latvia": {
+   "type": "country",
+   "label": "Latvia",
+   "aliases": [
+    "latvia"
+   ],
+   "adjectives": []
+  },
+  "lithuania": {
+   "type": "country",
+   "label": "Lithuania",
+   "aliases": [
+    "lithuania"
+   ],
+   "adjectives": []
+  },
+  "luxembourg": {
+   "type": "country",
+   "label": "Luxembourg",
+   "aliases": [
+    "luxembourg"
+   ],
+   "adjectives": []
+  },
+  "malta": {
+   "type": "country",
+   "label": "Malta",
+   "aliases": [
+    "malta"
+   ],
+   "adjectives": []
+  },
+  "cyprus": {
+   "type": "country",
+   "label": "Cyprus",
+   "aliases": [
+    "cyprus"
+   ],
+   "adjectives": []
+  },
+  "iceland": {
+   "type": "country",
+   "label": "Iceland",
+   "aliases": [
+    "iceland"
+   ],
+   "adjectives": []
+  },
+  "ukraine": {
+   "type": "country",
+   "label": "Ukraine",
+   "aliases": [
+    "ukraine"
+   ],
+   "adjectives": [
+    "ukrainian"
+   ]
+  },
+  "russia": {
+   "type": "country",
+   "label": "Russia",
+   "aliases": [
+    "russia"
+   ],
+   "adjectives": [
+    "russian"
+   ]
+  },
+  "belarus": {
+   "type": "country",
+   "label": "Belarus",
+   "aliases": [
+    "belarus"
+   ],
+   "adjectives": []
+  },
+  "moldova": {
+   "type": "country",
+   "label": "Moldova",
+   "aliases": [
+    "moldova"
+   ],
+   "adjectives": []
+  },
+  "albania": {
+   "type": "country",
+   "label": "Albania",
+   "aliases": [
+    "albania"
+   ],
+   "adjectives": []
+  },
+  "turkey": {
+   "type": "country",
+   "label": "Turkey",
+   "aliases": [
+    "turkey",
+    "turkiye"
+   ],
+   "adjectives": [
+    "turkish"
+   ]
+  },
+  "israel": {
+   "type": "country",
+   "label": "Israel",
+   "aliases": [
+    "israel"
+   ],
+   "adjectives": [
+    "israeli"
+   ]
+  },
+  "uae": {
+   "type": "country",
+   "label": "the UAE",
+   "aliases": [
+    "emirates",
+    "uae",
+    "united arab emirates"
+   ],
+   "adjectives": []
+  },
+  "saudi arabia": {
+   "type": "country",
+   "label": "Saudi Arabia",
+   "aliases": [
+    "ksa",
+    "saudi",
+    "saudi arabia"
+   ],
+   "adjectives": []
+  },
+  "qatar": {
+   "type": "country",
+   "label": "Qatar",
+   "aliases": [
+    "qatar"
+   ],
+   "adjectives": []
+  },
+  "kuwait": {
+   "type": "country",
+   "label": "Kuwait",
+   "aliases": [
+    "kuwait"
+   ],
+   "adjectives": []
+  },
+  "oman": {
+   "type": "country",
+   "label": "Oman",
+   "aliases": [
+    "oman"
+   ],
+   "adjectives": []
+  },
+  "bahrain": {
+   "type": "country",
+   "label": "Bahrain",
+   "aliases": [
+    "bahrain"
+   ],
+   "adjectives": []
+  },
+  "jordan": {
+   "type": "country",
+   "label": "Jordan",
+   "aliases": [
+    "jordan"
+   ],
+   "adjectives": []
+  },
+  "lebanon": {
+   "type": "country",
+   "label": "Lebanon",
+   "aliases": [
+    "lebanon"
+   ],
+   "adjectives": []
+  },
+  "iraq": {
+   "type": "country",
+   "label": "Iraq",
+   "aliases": [
+    "iraq"
+   ],
+   "adjectives": []
+  },
+  "iran": {
+   "type": "country",
+   "label": "Iran",
+   "aliases": [
+    "iran"
+   ],
+   "adjectives": []
+  },
+  "egypt": {
+   "type": "country",
+   "label": "Egypt",
+   "aliases": [
+    "egypt"
+   ],
+   "adjectives": [
+    "egyptian"
+   ]
+  },
+  "morocco": {
+   "type": "country",
+   "label": "Morocco",
+   "aliases": [
+    "morocco"
+   ],
+   "adjectives": []
+  },
+  "algeria": {
+   "type": "country",
+   "label": "Algeria",
+   "aliases": [
+    "algeria"
+   ],
+   "adjectives": []
+  },
+  "tunisia": {
+   "type": "country",
+   "label": "Tunisia",
+   "aliases": [
+    "tunisia"
+   ],
+   "adjectives": []
+  },
+  "nigeria": {
+   "type": "country",
+   "label": "Nigeria",
+   "aliases": [
+    "nigeria"
+   ],
+   "adjectives": [
+    "nigerian"
+   ]
+  },
+  "ghana": {
+   "type": "country",
+   "label": "Ghana",
+   "aliases": [
+    "ghana"
+   ],
+   "adjectives": []
+  },
+  "kenya": {
+   "type": "country",
+   "label": "Kenya",
+   "aliases": [
+    "kenya"
+   ],
+   "adjectives": [
+    "kenyan"
+   ]
+  },
+  "south africa": {
+   "type": "country",
+   "label": "South Africa",
+   "aliases": [
+    "south africa"
+   ],
+   "adjectives": []
+  },
+  "ethiopia": {
+   "type": "country",
+   "label": "Ethiopia",
+   "aliases": [
+    "ethiopia"
+   ],
+   "adjectives": []
+  },
+  "tanzania": {
+   "type": "country",
+   "label": "Tanzania",
+   "aliases": [
+    "tanzania"
+   ],
+   "adjectives": []
+  },
+  "uganda": {
+   "type": "country",
+   "label": "Uganda",
+   "aliases": [
+    "uganda"
+   ],
+   "adjectives": []
+  },
+  "rwanda": {
+   "type": "country",
+   "label": "Rwanda",
+   "aliases": [
+    "rwanda"
+   ],
+   "adjectives": []
+  },
+  "senegal": {
+   "type": "country",
+   "label": "Senegal",
+   "aliases": [
+    "senegal"
+   ],
+   "adjectives": []
+  },
+  "zimbabwe": {
+   "type": "country",
+   "label": "Zimbabwe",
+   "aliases": [
+    "zimbabwe"
+   ],
+   "adjectives": []
+  },
+  "zambia": {
+   "type": "country",
+   "label": "Zambia",
+   "aliases": [
+    "zambia"
+   ],
+   "adjectives": []
+  },
+  "cameroon": {
+   "type": "country",
+   "label": "Cameroon",
+   "aliases": [
+    "cameroon"
+   ],
+   "adjectives": []
+  },
+  "ivory coast": {
+   "type": "country",
+   "label": "Ivory Coast",
+   "aliases": [
+    "cote d'ivoire",
+    "ivory coast"
+   ],
+   "adjectives": []
+  },
+  "angola": {
+   "type": "country",
+   "label": "Angola",
+   "aliases": [
+    "angola"
+   ],
+   "adjectives": []
+  },
+  "mozambique": {
+   "type": "country",
+   "label": "Mozambique",
+   "aliases": [
+    "mozambique"
+   ],
+   "adjectives": []
+  },
+  "namibia": {
+   "type": "country",
+   "label": "Namibia",
+   "aliases": [
+    "namibia"
+   ],
+   "adjectives": []
+  },
+  "botswana": {
+   "type": "country",
+   "label": "Botswana",
+   "aliases": [
+    "botswana"
+   ],
+   "adjectives": []
+  },
+  "pakistan": {
+   "type": "country",
+   "label": "Pakistan",
+   "aliases": [
+    "pakistan"
+   ],
+   "adjectives": [
+    "pakistani"
+   ]
+  },
+  "bangladesh": {
+   "type": "country",
+   "label": "Bangladesh",
+   "aliases": [
+    "bangladesh"
+   ],
+   "adjectives": [
+    "bangladeshi"
+   ]
+  },
+  "sri lanka": {
+   "type": "country",
+   "label": "Sri Lanka",
+   "aliases": [
+    "sri lanka"
+   ],
+   "adjectives": []
+  },
+  "nepal": {
+   "type": "country",
+   "label": "Nepal",
+   "aliases": [
+    "nepal"
+   ],
+   "adjectives": [
+    "nepali"
+   ]
+  },
+  "bhutan": {
+   "type": "country",
+   "label": "Bhutan",
+   "aliases": [
+    "bhutan"
+   ],
+   "adjectives": []
+  },
+  "afghanistan": {
+   "type": "country",
+   "label": "Afghanistan",
+   "aliases": [
+    "afghanistan"
+   ],
+   "adjectives": []
+  },
+  "china": {
+   "type": "country",
+   "label": "China",
+   "aliases": [
+    "china",
+    "prc"
+   ],
+   "adjectives": [
+    "chinese"
+   ]
+  },
+  "japan": {
+   "type": "country",
+   "label": "Japan",
+   "aliases": [
+    "japan"
+   ],
+   "adjectives": [
+    "japanese"
+   ]
+  },
+  "south korea": {
+   "type": "country",
+   "label": "South Korea",
+   "aliases": [
+    "korea",
+    "south korea"
+   ],
+   "adjectives": [
+    "korean"
+   ]
+  },
+  "taiwan": {
+   "type": "country",
+   "label": "Taiwan",
+   "aliases": [
+    "taiwan"
+   ],
+   "adjectives": []
+  },
+  "hong kong": {
+   "type": "country",
+   "label": "Hong Kong",
+   "aliases": [
+    "hong kong"
+   ],
+   "adjectives": []
+  },
+  "singapore": {
+   "type": "country",
+   "label": "Singapore",
+   "aliases": [
+    "singapore"
+   ],
+   "adjectives": []
+  },
+  "malaysia": {
+   "type": "country",
+   "label": "Malaysia",
+   "aliases": [
+    "malaysia"
+   ],
+   "adjectives": [
+    "malaysian"
+   ]
+  },
+  "indonesia": {
+   "type": "country",
+   "label": "Indonesia",
+   "aliases": [
+    "indonesia"
+   ],
+   "adjectives": [
+    "indonesian"
+   ]
+  },
+  "thailand": {
+   "type": "country",
+   "label": "Thailand",
+   "aliases": [
+    "thailand"
+   ],
+   "adjectives": [
+    "thai"
+   ]
+  },
+  "vietnam": {
+   "type": "country",
+   "label": "Vietnam",
+   "aliases": [
+    "viet nam",
+    "vietnam"
+   ],
+   "adjectives": [
+    "vietnamese"
+   ]
+  },
+  "philippines": {
+   "type": "country",
+   "label": "the Philippines",
+   "aliases": [
+    "philippines"
+   ],
+   "adjectives": [
+    "filipino"
+   ]
+  },
+  "cambodia": {
+   "type": "country",
+   "label": "Cambodia",
+   "aliases": [
+    "cambodia"
+   ],
+   "adjectives": []
+  },
+  "myanmar": {
+   "type": "country",
+   "label": "Myanmar",
+   "aliases": [
+    "myanmar"
+   ],
+   "adjectives": []
+  },
+  "laos": {
+   "type": "country",
+   "label": "Laos",
+   "aliases": [
+    "laos"
+   ],
+   "adjectives": []
+  },
+  "mongolia": {
+   "type": "country",
+   "label": "Mongolia",
+   "aliases": [
+    "mongolia"
+   ],
+   "adjectives": []
+  },
+  "kazakhstan": {
+   "type": "country",
+   "label": "Kazakhstan",
+   "aliases": [
+    "kazakhstan"
+   ],
+   "adjectives": []
+  },
+  "uzbekistan": {
+   "type": "country",
+   "label": "Uzbekistan",
+   "aliases": [
+    "uzbekistan"
+   ],
+   "adjectives": []
+  },
+  "georgia": {
+   "type": "country",
+   "label": "Georgia",
+   "aliases": [
+    "georgia"
+   ],
+   "adjectives": []
+  },
+  "armenia": {
+   "type": "country",
+   "label": "Armenia",
+   "aliases": [
+    "armenia"
+   ],
+   "adjectives": []
+  },
+  "azerbaijan": {
+   "type": "country",
+   "label": "Azerbaijan",
+   "aliases": [
+    "azerbaijan"
+   ],
+   "adjectives": []
+  },
+  "brazil": {
+   "type": "country",
+   "label": "Brazil",
+   "aliases": [
+    "brasil",
+    "brazil"
+   ],
+   "adjectives": [
+    "brazilian"
+   ]
+  },
+  "argentina": {
+   "type": "country",
+   "label": "Argentina",
+   "aliases": [
+    "argentina"
+   ],
+   "adjectives": []
+  },
+  "chile": {
+   "type": "country",
+   "label": "Chile",
+   "aliases": [
+    "chile"
+   ],
+   "adjectives": []
+  },
+  "colombia": {
+   "type": "country",
+   "label": "Colombia",
+   "aliases": [
+    "colombia"
+   ],
+   "adjectives": []
+  },
+  "peru": {
+   "type": "country",
+   "label": "Peru",
+   "aliases": [
+    "peru"
+   ],
+   "adjectives": []
+  },
+  "mexico": {
+   "type": "country",
+   "label": "Mexico",
+   "aliases": [
+    "mexico"
+   ],
+   "adjectives": [
+    "mexican"
+   ]
+  },
+  "venezuela": {
+   "type": "country",
+   "label": "Venezuela",
+   "aliases": [
+    "venezuela"
+   ],
+   "adjectives": []
+  },
+  "ecuador": {
+   "type": "country",
+   "label": "Ecuador",
+   "aliases": [
+    "ecuador"
+   ],
+   "adjectives": []
+  },
+  "uruguay": {
+   "type": "country",
+   "label": "Uruguay",
+   "aliases": [
+    "uruguay"
+   ],
+   "adjectives": []
+  },
+  "bolivia": {
+   "type": "country",
+   "label": "Bolivia",
+   "aliases": [
+    "bolivia"
+   ],
+   "adjectives": []
+  },
+  "paraguay": {
+   "type": "country",
+   "label": "Paraguay",
+   "aliases": [
+    "paraguay"
+   ],
+   "adjectives": []
+  },
+  "costa rica": {
+   "type": "country",
+   "label": "Costa Rica",
+   "aliases": [
+    "costa rica"
+   ],
+   "adjectives": []
+  },
+  "panama": {
+   "type": "country",
+   "label": "Panama",
+   "aliases": [
+    "panama"
+   ],
+   "adjectives": []
+  },
+  "guatemala": {
+   "type": "country",
+   "label": "Guatemala",
+   "aliases": [
+    "guatemala"
+   ],
+   "adjectives": []
+  },
+  "cuba": {
+   "type": "country",
+   "label": "Cuba",
+   "aliases": [
+    "cuba"
+   ],
+   "adjectives": []
+  },
+  "dominican republic": {
+   "type": "country",
+   "label": "the Dominican Republic",
+   "aliases": [
+    "dominican republic"
+   ],
+   "adjectives": []
+  },
+  "jamaica": {
+   "type": "country",
+   "label": "Jamaica",
+   "aliases": [
+    "jamaica"
+   ],
+   "adjectives": []
+  },
+  "puerto rico": {
+   "type": "country",
+   "label": "Puerto Rico",
+   "aliases": [
+    "puerto rico"
+   ],
+   "adjectives": []
+  },
+  "el salvador": {
+   "type": "country",
+   "label": "El Salvador",
+   "aliases": [
+    "el salvador"
+   ],
+   "adjectives": []
+  },
+  "honduras": {
+   "type": "country",
+   "label": "Honduras",
+   "aliases": [
+    "honduras"
+   ],
+   "adjectives": []
+  },
+  "nicaragua": {
+   "type": "country",
+   "label": "Nicaragua",
+   "aliases": [
+    "nicaragua"
+   ],
+   "adjectives": []
+  },
+  "trinidad and tobago": {
+   "type": "country",
+   "label": "Trinidad and Tobago",
+   "aliases": [
+    "trinidad and tobago"
+   ],
+   "adjectives": []
+  },
+  "maldives": {
+   "type": "country",
+   "label": "the Maldives",
+   "aliases": [
+    "maldives"
+   ],
+   "adjectives": []
+  },
+  "mauritius": {
+   "type": "country",
+   "label": "Mauritius",
+   "aliases": [
+    "mauritius"
+   ],
+   "adjectives": []
+  },
+  "fiji": {
+   "type": "country",
+   "label": "Fiji",
+   "aliases": [
+    "fiji"
+   ],
+   "adjectives": []
+  },
+  "papua new guinea": {
+   "type": "country",
+   "label": "Papua New Guinea",
+   "aliases": [
+    "papua new guinea"
+   ],
+   "adjectives": []
+  },
+  "mumbai": {
+   "type": "city",
+   "country": "india",
+   "label": "Mumbai",
+   "aliases": [
+    "bombay",
+    "mumbai"
+   ]
+  },
+  "delhi": {
+   "type": "city",
+   "country": "india",
+   "label": "Delhi",
+   "aliases": [
+    "delhi",
+    "dilli",
+    "new delhi"
+   ]
+  },
+  "bengaluru": {
+   "type": "city",
+   "country": "india",
+   "label": "Bengaluru",
+   "aliases": [
+    "bangalore",
+    "bangaluru",
+    "bengaluru",
+    "blr"
+   ]
+  },
+  "hyderabad": {
+   "type": "city",
+   "country": "india",
+   "label": "Hyderabad",
+   "aliases": [
+    "hyderabad"
+   ]
+  },
+  "chennai": {
+   "type": "city",
+   "country": "india",
+   "label": "Chennai",
+   "aliases": [
+    "chennai",
+    "madras"
+   ]
+  },
+  "kolkata": {
+   "type": "city",
+   "country": "india",
+   "label": "Kolkata",
+   "aliases": [
+    "calcutta",
+    "kolkata"
+   ]
+  },
+  "pune": {
+   "type": "city",
+   "country": "india",
+   "label": "Pune",
+   "aliases": [
+    "poona",
+    "pune"
+   ]
+  },
+  "ahmedabad": {
+   "type": "city",
+   "country": "india",
+   "label": "Ahmedabad",
+   "aliases": [
+    "ahmedabad"
+   ]
+  },
+  "gurgaon": {
+   "type": "city",
+   "country": "india",
+   "label": "Gurgaon",
+   "aliases": [
+    "gurgaon",
+    "gurugram"
+   ]
+  },
+  "noida": {
+   "type": "city",
+   "country": "india",
+   "label": "Noida",
+   "aliases": [
+    "noida"
+   ]
+  },
+  "ghaziabad": {
+   "type": "city",
+   "country": "india",
+   "label": "Ghaziabad",
+   "aliases": [
+    "ghaziabad"
+   ]
+  },
+  "faridabad": {
+   "type": "city",
+   "country": "india",
+   "label": "Faridabad",
+   "aliases": [
+    "faridabad"
+   ]
+  },
+  "jaipur": {
+   "type": "city",
+   "country": "india",
+   "label": "Jaipur",
+   "aliases": [
+    "jaipur"
+   ]
+  },
+  "lucknow": {
+   "type": "city",
+   "country": "india",
+   "label": "Lucknow",
+   "aliases": [
+    "lucknow"
+   ]
+  },
+  "indore": {
+   "type": "city",
+   "country": "india",
+   "label": "Indore",
+   "aliases": [
+    "indore"
+   ]
+  },
+  "chandigarh": {
+   "type": "city",
+   "country": "india",
+   "label": "Chandigarh",
+   "aliases": [
+    "chandigarh"
+   ]
+  },
+  "kochi": {
+   "type": "city",
+   "country": "india",
+   "label": "Kochi",
+   "aliases": [
+    "cochin",
+    "kochi"
+   ]
+  },
+  "coimbatore": {
+   "type": "city",
+   "country": "india",
+   "label": "Coimbatore",
+   "aliases": [
+    "coimbatore"
+   ]
+  },
+  "surat": {
+   "type": "city",
+   "country": "india",
+   "label": "Surat",
+   "aliases": [
+    "surat"
+   ]
+  },
+  "nagpur": {
+   "type": "city",
+   "country": "india",
+   "label": "Nagpur",
+   "aliases": [
+    "nagpur"
+   ]
+  },
+  "bhopal": {
+   "type": "city",
+   "country": "india",
+   "label": "Bhopal",
+   "aliases": [
+    "bhopal"
+   ]
+  },
+  "thiruvananthapuram": {
+   "type": "city",
+   "country": "india",
+   "label": "Thiruvananthapuram",
+   "aliases": [
+    "thiruvananthapuram",
+    "trivandrum"
+   ]
+  },
+  "goa": {
+   "type": "city",
+   "country": "india",
+   "label": "Goa",
+   "aliases": [
+    "goa"
+   ]
+  },
+  "london": {
+   "type": "city",
+   "country": "uk",
+   "label": "London",
+   "aliases": [
+    "london"
+   ]
+  },
+  "manchester": {
+   "type": "city",
+   "country": "uk",
+   "label": "Manchester",
+   "aliases": [
+    "manchester"
+   ]
+  },
+  "birmingham": {
+   "type": "city",
+   "country": "uk",
+   "label": "Birmingham",
+   "aliases": [
+    "birmingham"
+   ]
+  },
+  "glasgow": {
+   "type": "city",
+   "country": "uk",
+   "label": "Glasgow",
+   "aliases": [
+    "glasgow"
+   ]
+  },
+  "edinburgh": {
+   "type": "city",
+   "country": "uk",
+   "label": "Edinburgh",
+   "aliases": [
+    "edinburgh"
+   ]
+  },
+  "leeds": {
+   "type": "city",
+   "country": "uk",
+   "label": "Leeds",
+   "aliases": [
+    "leeds"
+   ]
+  },
+  "bristol": {
+   "type": "city",
+   "country": "uk",
+   "label": "Bristol",
+   "aliases": [
+    "bristol"
+   ]
+  },
+  "liverpool": {
+   "type": "city",
+   "country": "uk",
+   "label": "Liverpool",
+   "aliases": [
+    "liverpool"
+   ]
+  },
+  "cardiff": {
+   "type": "city",
+   "country": "uk",
+   "label": "Cardiff",
+   "aliases": [
+    "cardiff"
+   ]
+  },
+  "belfast": {
+   "type": "city",
+   "country": "uk",
+   "label": "Belfast",
+   "aliases": [
+    "belfast"
+   ]
+  },
+  "cambridge": {
+   "type": "city",
+   "country": "uk",
+   "label": "Cambridge",
+   "aliases": [
+    "cambridge"
+   ]
+  },
+  "oxford": {
+   "type": "city",
+   "country": "uk",
+   "label": "Oxford",
+   "aliases": [
+    "oxford"
+   ]
+  },
+  "new york": {
+   "type": "city",
+   "country": "us",
+   "label": "New York",
+   "aliases": [
+    "new york",
+    "new york city",
+    "nyc"
+   ]
+  },
+  "san francisco": {
+   "type": "city",
+   "country": "us",
+   "label": "San Francisco",
+   "aliases": [
+    "bay area",
+    "san francisco",
+    "sf",
+    "silicon valley"
+   ]
+  },
+  "los angeles": {
+   "type": "city",
+   "country": "us",
+   "label": "Los Angeles",
+   "aliases": [
+    "la",
+    "los angeles"
+   ]
+  },
+  "seattle": {
+   "type": "city",
+   "country": "us",
+   "label": "Seattle",
+   "aliases": [
+    "seattle"
+   ]
+  },
+  "boston": {
+   "type": "city",
+   "country": "us",
+   "label": "Boston",
+   "aliases": [
+    "boston"
+   ]
+  },
+  "austin": {
+   "type": "city",
+   "country": "us",
+   "label": "Austin",
+   "aliases": [
+    "austin"
+   ]
+  },
+  "chicago": {
+   "type": "city",
+   "country": "us",
+   "label": "Chicago",
+   "aliases": [
+    "chicago"
+   ]
+  },
+  "san diego": {
+   "type": "city",
+   "country": "us",
+   "label": "San Diego",
+   "aliases": [
+    "san diego"
+   ]
+  },
+  "denver": {
+   "type": "city",
+   "country": "us",
+   "label": "Denver",
+   "aliases": [
+    "denver"
+   ]
+  },
+  "atlanta": {
+   "type": "city",
+   "country": "us",
+   "label": "Atlanta",
+   "aliases": [
+    "atlanta"
+   ]
+  },
+  "miami": {
+   "type": "city",
+   "country": "us",
+   "label": "Miami",
+   "aliases": [
+    "miami"
+   ]
+  },
+  "dallas": {
+   "type": "city",
+   "country": "us",
+   "label": "Dallas",
+   "aliases": [
+    "dallas"
+   ]
+  },
+  "houston": {
+   "type": "city",
+   "country": "us",
+   "label": "Houston",
+   "aliases": [
+    "houston"
+   ]
+  },
+  "washington dc": {
+   "type": "city",
+   "country": "us",
+   "label": "Washington Dc",
+   "aliases": [
+    "washington d.c.",
+    "washington dc"
+   ]
+  },
+  "san jose": {
+   "type": "city",
+   "country": "us",
+   "label": "San Jose",
+   "aliases": [
+    "san jose"
+   ]
+  },
+  "portland": {
+   "type": "city",
+   "country": "us",
+   "label": "Portland",
+   "aliases": [
+    "portland"
+   ]
+  },
+  "toronto": {
+   "type": "city",
+   "country": "canada",
+   "label": "Toronto",
+   "aliases": [
+    "toronto"
+   ]
+  },
+  "vancouver": {
+   "type": "city",
+   "country": "canada",
+   "label": "Vancouver",
+   "aliases": [
+    "vancouver"
+   ]
+  },
+  "montreal": {
+   "type": "city",
+   "country": "canada",
+   "label": "Montreal",
+   "aliases": [
+    "montreal"
+   ]
+  },
+  "ottawa": {
+   "type": "city",
+   "country": "canada",
+   "label": "Ottawa",
+   "aliases": [
+    "ottawa"
+   ]
+  },
+  "calgary": {
+   "type": "city",
+   "country": "canada",
+   "label": "Calgary",
+   "aliases": [
+    "calgary"
+   ]
+  },
+  "sydney": {
+   "type": "city",
+   "country": "australia",
+   "label": "Sydney",
+   "aliases": [
+    "sydney"
+   ]
+  },
+  "melbourne": {
+   "type": "city",
+   "country": "australia",
+   "label": "Melbourne",
+   "aliases": [
+    "melbourne"
+   ]
+  },
+  "brisbane": {
+   "type": "city",
+   "country": "australia",
+   "label": "Brisbane",
+   "aliases": [
+    "brisbane"
+   ]
+  },
+  "perth": {
+   "type": "city",
+   "country": "australia",
+   "label": "Perth",
+   "aliases": [
+    "perth"
+   ]
+  },
+  "auckland": {
+   "type": "city",
+   "country": "new zealand",
+   "label": "Auckland",
+   "aliases": [
+    "auckland"
+   ]
+  },
+  "berlin": {
+   "type": "city",
+   "country": "germany",
+   "label": "Berlin",
+   "aliases": [
+    "berlin"
+   ]
+  },
+  "munich": {
+   "type": "city",
+   "country": "germany",
+   "label": "Munich",
+   "aliases": [
+    "muenchen",
+    "munich"
+   ]
+  },
+  "hamburg": {
+   "type": "city",
+   "country": "germany",
+   "label": "Hamburg",
+   "aliases": [
+    "hamburg"
+   ]
+  },
+  "frankfurt": {
+   "type": "city",
+   "country": "germany",
+   "label": "Frankfurt",
+   "aliases": [
+    "frankfurt"
+   ]
+  },
+  "cologne": {
+   "type": "city",
+   "country": "germany",
+   "label": "Cologne",
+   "aliases": [
+    "cologne"
+   ]
+  },
+  "paris": {
+   "type": "city",
+   "country": "france",
+   "label": "Paris",
+   "aliases": [
+    "paris"
+   ]
+  },
+  "lyon": {
+   "type": "city",
+   "country": "france",
+   "label": "Lyon",
+   "aliases": [
+    "lyon"
+   ]
+  },
+  "madrid": {
+   "type": "city",
+   "country": "spain",
+   "label": "Madrid",
+   "aliases": [
+    "madrid"
+   ]
+  },
+  "barcelona": {
+   "type": "city",
+   "country": "spain",
+   "label": "Barcelona",
+   "aliases": [
+    "barcelona"
+   ]
+  },
+  "lisbon": {
+   "type": "city",
+   "country": "portugal",
+   "label": "Lisbon",
+   "aliases": [
+    "lisbon"
+   ]
+  },
+  "porto": {
+   "type": "city",
+   "country": "portugal",
+   "label": "Porto",
+   "aliases": [
+    "porto"
+   ]
+  },
+  "rome": {
+   "type": "city",
+   "country": "italy",
+   "label": "Rome",
+   "aliases": [
+    "rome"
+   ]
+  },
+  "milan": {
+   "type": "city",
+   "country": "italy",
+   "label": "Milan",
+   "aliases": [
+    "milan"
+   ]
+  },
+  "amsterdam": {
+   "type": "city",
+   "country": "netherlands",
+   "label": "Amsterdam",
+   "aliases": [
+    "amsterdam"
+   ]
+  },
+  "rotterdam": {
+   "type": "city",
+   "country": "netherlands",
+   "label": "Rotterdam",
+   "aliases": [
+    "rotterdam"
+   ]
+  },
+  "dublin": {
+   "type": "city",
+   "country": "ireland",
+   "label": "Dublin",
+   "aliases": [
+    "dublin"
+   ]
+  },
+  "warsaw": {
+   "type": "city",
+   "country": "poland",
+   "label": "Warsaw",
+   "aliases": [
+    "warsaw"
+   ]
+  },
+  "krakow": {
+   "type": "city",
+   "country": "poland",
+   "label": "Krakow",
+   "aliases": [
+    "krakow"
+   ]
+  },
+  "stockholm": {
+   "type": "city",
+   "country": "sweden",
+   "label": "Stockholm",
+   "aliases": [
+    "stockholm"
+   ]
+  },
+  "oslo": {
+   "type": "city",
+   "country": "norway",
+   "label": "Oslo",
+   "aliases": [
+    "oslo"
+   ]
+  },
+  "copenhagen": {
+   "type": "city",
+   "country": "denmark",
+   "label": "Copenhagen",
+   "aliases": [
+    "copenhagen"
+   ]
+  },
+  "helsinki": {
+   "type": "city",
+   "country": "finland",
+   "label": "Helsinki",
+   "aliases": [
+    "helsinki"
+   ]
+  },
+  "vienna": {
+   "type": "city",
+   "country": "austria",
+   "label": "Vienna",
+   "aliases": [
+    "vienna"
+   ]
+  },
+  "zurich": {
+   "type": "city",
+   "country": "switzerland",
+   "label": "Zurich",
+   "aliases": [
+    "zurich"
+   ]
+  },
+  "geneva": {
+   "type": "city",
+   "country": "switzerland",
+   "label": "Geneva",
+   "aliases": [
+    "geneva"
+   ]
+  },
+  "brussels": {
+   "type": "city",
+   "country": "belgium",
+   "label": "Brussels",
+   "aliases": [
+    "brussels"
+   ]
+  },
+  "prague": {
+   "type": "city",
+   "country": "czechia",
+   "label": "Prague",
+   "aliases": [
+    "prague"
+   ]
+  },
+  "budapest": {
+   "type": "city",
+   "country": "hungary",
+   "label": "Budapest",
+   "aliases": [
+    "budapest"
+   ]
+  },
+  "bucharest": {
+   "type": "city",
+   "country": "romania",
+   "label": "Bucharest",
+   "aliases": [
+    "bucharest"
+   ]
+  },
+  "athens": {
+   "type": "city",
+   "country": "greece",
+   "label": "Athens",
+   "aliases": [
+    "athens"
+   ]
+  },
+  "kyiv": {
+   "type": "city",
+   "country": "ukraine",
+   "label": "Kyiv",
+   "aliases": [
+    "kiev",
+    "kyiv"
+   ]
+  },
+  "moscow": {
+   "type": "city",
+   "country": "russia",
+   "label": "Moscow",
+   "aliases": [
+    "moscow"
+   ]
+  },
+  "istanbul": {
+   "type": "city",
+   "country": "turkey",
+   "label": "Istanbul",
+   "aliases": [
+    "istanbul"
+   ]
+  },
+  "tel aviv": {
+   "type": "city",
+   "country": "israel",
+   "label": "Tel Aviv",
+   "aliases": [
+    "tel aviv"
+   ]
+  },
+  "dubai": {
+   "type": "city",
+   "country": "uae",
+   "label": "Dubai",
+   "aliases": [
+    "dubai"
+   ]
+  },
+  "abu dhabi": {
+   "type": "city",
+   "country": "uae",
+   "label": "Abu Dhabi",
+   "aliases": [
+    "abu dhabi"
+   ]
+  },
+  "riyadh": {
+   "type": "city",
+   "country": "saudi arabia",
+   "label": "Riyadh",
+   "aliases": [
+    "riyadh"
+   ]
+  },
+  "doha": {
+   "type": "city",
+   "country": "qatar",
+   "label": "Doha",
+   "aliases": [
+    "doha"
+   ]
+  },
+  "cairo": {
+   "type": "city",
+   "country": "egypt",
+   "label": "Cairo",
+   "aliases": [
+    "cairo"
+   ]
+  },
+  "lagos": {
+   "type": "city",
+   "country": "nigeria",
+   "label": "Lagos",
+   "aliases": [
+    "lagos"
+   ]
+  },
+  "abuja": {
+   "type": "city",
+   "country": "nigeria",
+   "label": "Abuja",
+   "aliases": [
+    "abuja"
+   ]
+  },
+  "nairobi": {
+   "type": "city",
+   "country": "kenya",
+   "label": "Nairobi",
+   "aliases": [
+    "nairobi"
+   ]
+  },
+  "accra": {
+   "type": "city",
+   "country": "ghana",
+   "label": "Accra",
+   "aliases": [
+    "accra"
+   ]
+  },
+  "johannesburg": {
+   "type": "city",
+   "country": "south africa",
+   "label": "Johannesburg",
+   "aliases": [
+    "johannesburg"
+   ]
+  },
+  "cape town": {
+   "type": "city",
+   "country": "south africa",
+   "label": "Cape Town",
+   "aliases": [
+    "cape town"
+   ]
+  },
+  "karachi": {
+   "type": "city",
+   "country": "pakistan",
+   "label": "Karachi",
+   "aliases": [
+    "karachi"
+   ]
+  },
+  "lahore": {
+   "type": "city",
+   "country": "pakistan",
+   "label": "Lahore",
+   "aliases": [
+    "lahore"
+   ]
+  },
+  "islamabad": {
+   "type": "city",
+   "country": "pakistan",
+   "label": "Islamabad",
+   "aliases": [
+    "islamabad"
+   ]
+  },
+  "dhaka": {
+   "type": "city",
+   "country": "bangladesh",
+   "label": "Dhaka",
+   "aliases": [
+    "dhaka"
+   ]
+  },
+  "colombo": {
+   "type": "city",
+   "country": "sri lanka",
+   "label": "Colombo",
+   "aliases": [
+    "colombo"
+   ]
+  },
+  "kathmandu": {
+   "type": "city",
+   "country": "nepal",
+   "label": "Kathmandu",
+   "aliases": [
+    "kathmandu"
+   ]
+  },
+  "beijing": {
+   "type": "city",
+   "country": "china",
+   "label": "Beijing",
+   "aliases": [
+    "beijing"
+   ]
+  },
+  "shanghai": {
+   "type": "city",
+   "country": "china",
+   "label": "Shanghai",
+   "aliases": [
+    "shanghai"
+   ]
+  },
+  "shenzhen": {
+   "type": "city",
+   "country": "china",
+   "label": "Shenzhen",
+   "aliases": [
+    "shenzhen"
+   ]
+  },
+  "tokyo": {
+   "type": "city",
+   "country": "japan",
+   "label": "Tokyo",
+   "aliases": [
+    "tokyo"
+   ]
+  },
+  "osaka": {
+   "type": "city",
+   "country": "japan",
+   "label": "Osaka",
+   "aliases": [
+    "osaka"
+   ]
+  },
+  "seoul": {
+   "type": "city",
+   "country": "south korea",
+   "label": "Seoul",
+   "aliases": [
+    "seoul"
+   ]
+  },
+  "taipei": {
+   "type": "city",
+   "country": "taiwan",
+   "label": "Taipei",
+   "aliases": [
+    "taipei"
+   ]
+  },
+  "bangkok": {
+   "type": "city",
+   "country": "thailand",
+   "label": "Bangkok",
+   "aliases": [
+    "bangkok"
+   ]
+  },
+  "jakarta": {
+   "type": "city",
+   "country": "indonesia",
+   "label": "Jakarta",
+   "aliases": [
+    "jakarta"
+   ]
+  },
+  "kuala lumpur": {
+   "type": "city",
+   "country": "malaysia",
+   "label": "Kuala Lumpur",
+   "aliases": [
+    "kuala lumpur"
+   ]
+  },
+  "manila": {
+   "type": "city",
+   "country": "philippines",
+   "label": "Manila",
+   "aliases": [
+    "manila"
+   ]
+  },
+  "hanoi": {
+   "type": "city",
+   "country": "vietnam",
+   "label": "Hanoi",
+   "aliases": [
+    "hanoi"
+   ]
+  },
+  "ho chi minh city": {
+   "type": "city",
+   "country": "vietnam",
+   "label": "Ho Chi Minh City",
+   "aliases": [
+    "ho chi minh city",
+    "saigon"
+   ]
+  },
+  "sao paulo": {
+   "type": "city",
+   "country": "brazil",
+   "label": "Sao Paulo",
+   "aliases": [
+    "sao paulo"
+   ]
+  },
+  "rio de janeiro": {
+   "type": "city",
+   "country": "brazil",
+   "label": "Rio De Janeiro",
+   "aliases": [
+    "rio de janeiro"
+   ]
+  },
+  "buenos aires": {
+   "type": "city",
+   "country": "argentina",
+   "label": "Buenos Aires",
+   "aliases": [
+    "buenos aires"
+   ]
+  },
+  "bogota": {
+   "type": "city",
+   "country": "colombia",
+   "label": "Bogota",
+   "aliases": [
+    "bogota"
+   ]
+  },
+  "lima": {
+   "type": "city",
+   "country": "peru",
+   "label": "Lima",
+   "aliases": [
+    "lima"
+   ]
+  },
+  "mexico city": {
+   "type": "city",
+   "country": "mexico",
+   "label": "Mexico City",
+   "aliases": [
+    "mexico city"
+   ]
+  },
+  "medellin": {
+   "type": "city",
+   "country": "colombia",
+   "label": "Medellin",
+   "aliases": [
+    "medellin"
+   ]
+  },
+  "tallinn": {
+   "type": "city",
+   "country": "estonia",
+   "label": "Tallinn",
+   "aliases": [
+    "tallinn"
+   ]
+  },
+  "riga": {
+   "type": "city",
+   "country": "latvia",
+   "label": "Riga",
+   "aliases": [
+    "riga"
+   ]
+  },
+  "vilnius": {
+   "type": "city",
+   "country": "lithuania",
+   "label": "Vilnius",
+   "aliases": [
+    "vilnius"
+   ]
+  },
+  "belgrade": {
+   "type": "city",
+   "country": "serbia",
+   "label": "Belgrade",
+   "aliases": [
+    "belgrade"
+   ]
+  },
+  "zagreb": {
+   "type": "city",
+   "country": "croatia",
+   "label": "Zagreb",
+   "aliases": [
+    "zagreb"
+   ]
+  },
+  "delhi ncr": {
+   "type": "region",
+   "label": "Delhi NCR",
+   "aliases": [
+    "ncr",
+    "delhi ncr",
+    "delhi-ncr"
+   ],
+   "members": [
+    "delhi",
+    "gurgaon",
+    "noida",
+    "ghaziabad",
+    "faridabad"
+   ]
+  },
+  "eu": {
+   "type": "region",
+   "label": "the EU",
+   "aliases": [
+    "eu",
+    "european union"
+   ],
+   "members": [
+    "germany",
+    "france",
+    "spain",
+    "italy",
+    "netherlands",
+    "ireland",
+    "portugal",
+    "poland",
+    "sweden",
+    "denmark",
+    "finland",
+    "belgium",
+    "austria",
+    "czechia",
+    "romania",
+    "greece",
+    "hungary",
+    "bulgaria",
+    "croatia",
+    "slovakia",
+    "slovenia",
+    "estonia",
+    "latvia",
+    "lithuania",
+    "luxembourg",
+    "malta",
+    "cyprus"
+   ]
+  },
+  "europe": {
+   "type": "region",
+   "label": "Europe",
+   "aliases": [
+    "europe",
+    "european",
+    "emea"
+   ],
+   "members": [
+    "germany",
+    "france",
+    "spain",
+    "italy",
+    "netherlands",
+    "ireland",
+    "portugal",
+    "poland",
+    "sweden",
+    "denmark",
+    "finland",
+    "belgium",
+    "austria",
+    "czechia",
+    "romania",
+    "greece",
+    "hungary",
+    "bulgaria",
+    "croatia",
+    "slovakia",
+    "slovenia",
+    "estonia",
+    "latvia",
+    "lithuania",
+    "luxembourg",
+    "malta",
+    "cyprus",
+    "uk",
+    "norway",
+    "switzerland",
+    "iceland",
+    "ukraine",
+    "russia",
+    "belarus",
+    "moldova",
+    "albania",
+    "serbia",
+    "turkey"
+   ]
+  },
+  "gulf": {
+   "type": "region",
+   "label": "the Gulf",
+   "aliases": [
+    "gulf",
+    "gcc",
+    "middle east"
+   ],
+   "members": [
+    "uae",
+    "saudi arabia",
+    "qatar",
+    "kuwait",
+    "oman",
+    "bahrain"
+   ]
+  },
+  "latam": {
+   "type": "region",
+   "label": "Latin America",
+   "aliases": [
+    "latam",
+    "latin america",
+    "south america",
+    "central america"
+   ],
+   "members": [
+    "brazil",
+    "argentina",
+    "chile",
+    "colombia",
+    "peru",
+    "mexico",
+    "venezuela",
+    "ecuador",
+    "uruguay",
+    "bolivia",
+    "paraguay",
+    "costa rica",
+    "panama",
+    "guatemala"
+   ]
+  },
+  "apac": {
+   "type": "region",
+   "label": "Asia-Pacific",
+   "aliases": [
+    "apac",
+    "asia",
+    "southeast asia",
+    "asia pacific"
+   ],
+   "members": [
+    "india",
+    "china",
+    "japan",
+    "south korea",
+    "singapore",
+    "malaysia",
+    "indonesia",
+    "thailand",
+    "vietnam",
+    "philippines",
+    "australia",
+    "new zealand",
+    "taiwan",
+    "hong kong",
+    "pakistan",
+    "bangladesh",
+    "sri lanka",
+    "nepal"
+   ]
+  },
+  "africa": {
+   "type": "region",
+   "label": "Africa",
+   "aliases": [
+    "africa"
+   ],
+   "members": [
+    "nigeria",
+    "ghana",
+    "kenya",
+    "south africa",
+    "egypt",
+    "morocco",
+    "ethiopia",
+    "tanzania",
+    "uganda",
+    "rwanda",
+    "senegal",
+    "zimbabwe",
+    "zambia",
+    "cameroon",
+    "algeria",
+    "tunisia"
+   ]
+  },
+  "alabama": {
+   "type": "city",
+   "country": "us",
+   "label": "Alabama",
+   "aliases": [
+    "alabama"
+   ]
+  },
+  "alaska": {
+   "type": "city",
+   "country": "us",
+   "label": "Alaska",
+   "aliases": [
+    "alaska"
+   ]
+  },
+  "arizona": {
+   "type": "city",
+   "country": "us",
+   "label": "Arizona",
+   "aliases": [
+    "arizona"
+   ]
+  },
+  "arkansas": {
+   "type": "city",
+   "country": "us",
+   "label": "Arkansas",
+   "aliases": [
+    "arkansas"
+   ]
+  },
+  "california": {
+   "type": "city",
+   "country": "us",
+   "label": "California",
+   "aliases": [
+    "california"
+   ]
+  },
+  "colorado": {
+   "type": "city",
+   "country": "us",
+   "label": "Colorado",
+   "aliases": [
+    "colorado"
+   ]
+  },
+  "connecticut": {
+   "type": "city",
+   "country": "us",
+   "label": "Connecticut",
+   "aliases": [
+    "connecticut"
+   ]
+  },
+  "delaware": {
+   "type": "city",
+   "country": "us",
+   "label": "Delaware",
+   "aliases": [
+    "delaware"
+   ]
+  },
+  "florida": {
+   "type": "city",
+   "country": "us",
+   "label": "Florida",
+   "aliases": [
+    "florida"
+   ]
+  },
+  "hawaii": {
+   "type": "city",
+   "country": "us",
+   "label": "Hawaii",
+   "aliases": [
+    "hawaii"
+   ]
+  },
+  "idaho": {
+   "type": "city",
+   "country": "us",
+   "label": "Idaho",
+   "aliases": [
+    "idaho"
+   ]
+  },
+  "illinois": {
+   "type": "city",
+   "country": "us",
+   "label": "Illinois",
+   "aliases": [
+    "illinois"
+   ]
+  },
+  "indiana": {
+   "type": "city",
+   "country": "us",
+   "label": "Indiana",
+   "aliases": [
+    "indiana"
+   ]
+  },
+  "iowa": {
+   "type": "city",
+   "country": "us",
+   "label": "Iowa",
+   "aliases": [
+    "iowa"
+   ]
+  },
+  "kansas": {
+   "type": "city",
+   "country": "us",
+   "label": "Kansas",
+   "aliases": [
+    "kansas"
+   ]
+  },
+  "kentucky": {
+   "type": "city",
+   "country": "us",
+   "label": "Kentucky",
+   "aliases": [
+    "kentucky"
+   ]
+  },
+  "louisiana": {
+   "type": "city",
+   "country": "us",
+   "label": "Louisiana",
+   "aliases": [
+    "louisiana"
+   ]
+  },
+  "maine": {
+   "type": "city",
+   "country": "us",
+   "label": "Maine",
+   "aliases": [
+    "maine"
+   ]
+  },
+  "maryland": {
+   "type": "city",
+   "country": "us",
+   "label": "Maryland",
+   "aliases": [
+    "maryland"
+   ]
+  },
+  "massachusetts": {
+   "type": "city",
+   "country": "us",
+   "label": "Massachusetts",
+   "aliases": [
+    "massachusetts"
+   ]
+  },
+  "michigan": {
+   "type": "city",
+   "country": "us",
+   "label": "Michigan",
+   "aliases": [
+    "michigan"
+   ]
+  },
+  "minnesota": {
+   "type": "city",
+   "country": "us",
+   "label": "Minnesota",
+   "aliases": [
+    "minnesota"
+   ]
+  },
+  "mississippi": {
+   "type": "city",
+   "country": "us",
+   "label": "Mississippi",
+   "aliases": [
+    "mississippi"
+   ]
+  },
+  "missouri": {
+   "type": "city",
+   "country": "us",
+   "label": "Missouri",
+   "aliases": [
+    "missouri"
+   ]
+  },
+  "montana": {
+   "type": "city",
+   "country": "us",
+   "label": "Montana",
+   "aliases": [
+    "montana"
+   ]
+  },
+  "nebraska": {
+   "type": "city",
+   "country": "us",
+   "label": "Nebraska",
+   "aliases": [
+    "nebraska"
+   ]
+  },
+  "nevada": {
+   "type": "city",
+   "country": "us",
+   "label": "Nevada",
+   "aliases": [
+    "nevada"
+   ]
+  },
+  "new hampshire": {
+   "type": "city",
+   "country": "us",
+   "label": "New Hampshire",
+   "aliases": [
+    "new hampshire"
+   ]
+  },
+  "new jersey": {
+   "type": "city",
+   "country": "us",
+   "label": "New Jersey",
+   "aliases": [
+    "new jersey"
+   ]
+  },
+  "new mexico": {
+   "type": "city",
+   "country": "us",
+   "label": "New Mexico",
+   "aliases": [
+    "new mexico"
+   ]
+  },
+  "north carolina": {
+   "type": "city",
+   "country": "us",
+   "label": "North Carolina",
+   "aliases": [
+    "north carolina"
+   ]
+  },
+  "north dakota": {
+   "type": "city",
+   "country": "us",
+   "label": "North Dakota",
+   "aliases": [
+    "north dakota"
+   ]
+  },
+  "ohio": {
+   "type": "city",
+   "country": "us",
+   "label": "Ohio",
+   "aliases": [
+    "ohio"
+   ]
+  },
+  "oklahoma": {
+   "type": "city",
+   "country": "us",
+   "label": "Oklahoma",
+   "aliases": [
+    "oklahoma"
+   ]
+  },
+  "oregon": {
+   "type": "city",
+   "country": "us",
+   "label": "Oregon",
+   "aliases": [
+    "oregon"
+   ]
+  },
+  "pennsylvania": {
+   "type": "city",
+   "country": "us",
+   "label": "Pennsylvania",
+   "aliases": [
+    "pennsylvania"
+   ]
+  },
+  "rhode island": {
+   "type": "city",
+   "country": "us",
+   "label": "Rhode Island",
+   "aliases": [
+    "rhode island"
+   ]
+  },
+  "south carolina": {
+   "type": "city",
+   "country": "us",
+   "label": "South Carolina",
+   "aliases": [
+    "south carolina"
+   ]
+  },
+  "south dakota": {
+   "type": "city",
+   "country": "us",
+   "label": "South Dakota",
+   "aliases": [
+    "south dakota"
+   ]
+  },
+  "tennessee": {
+   "type": "city",
+   "country": "us",
+   "label": "Tennessee",
+   "aliases": [
+    "tennessee"
+   ]
+  },
+  "texas": {
+   "type": "city",
+   "country": "us",
+   "label": "Texas",
+   "aliases": [
+    "texas"
+   ]
+  },
+  "utah": {
+   "type": "city",
+   "country": "us",
+   "label": "Utah",
+   "aliases": [
+    "utah"
+   ]
+  },
+  "vermont": {
+   "type": "city",
+   "country": "us",
+   "label": "Vermont",
+   "aliases": [
+    "vermont"
+   ]
+  },
+  "virginia": {
+   "type": "city",
+   "country": "us",
+   "label": "Virginia",
+   "aliases": [
+    "virginia"
+   ]
+  },
+  "west virginia": {
+   "type": "city",
+   "country": "us",
+   "label": "West Virginia",
+   "aliases": [
+    "west virginia"
+   ]
+  },
+  "wisconsin": {
+   "type": "city",
+   "country": "us",
+   "label": "Wisconsin",
+   "aliases": [
+    "wisconsin"
+   ]
+  },
+  "wyoming": {
+   "type": "city",
+   "country": "us",
+   "label": "Wyoming",
+   "aliases": [
+    "wyoming"
+   ]
+  },
+  "kerala": {
+   "type": "city",
+   "country": "india",
+   "label": "Kerala",
+   "aliases": [
+    "kerala"
+   ]
+  },
+  "karnataka": {
+   "type": "city",
+   "country": "india",
+   "label": "Karnataka",
+   "aliases": [
+    "karnataka"
+   ]
+  },
+  "tamil nadu": {
+   "type": "city",
+   "country": "india",
+   "label": "Tamil Nadu",
+   "aliases": [
+    "tamil nadu"
+   ]
+  },
+  "maharashtra": {
+   "type": "city",
+   "country": "india",
+   "label": "Maharashtra",
+   "aliases": [
+    "maharashtra"
+   ]
+  },
+  "gujarat": {
+   "type": "city",
+   "country": "india",
+   "label": "Gujarat",
+   "aliases": [
+    "gujarat"
+   ]
+  },
+  "rajasthan": {
+   "type": "city",
+   "country": "india",
+   "label": "Rajasthan",
+   "aliases": [
+    "rajasthan"
+   ]
+  },
+  "uttar pradesh": {
+   "type": "city",
+   "country": "india",
+   "label": "Uttar Pradesh",
+   "aliases": [
+    "uttar pradesh"
+   ]
+  },
+  "west bengal": {
+   "type": "city",
+   "country": "india",
+   "label": "West Bengal",
+   "aliases": [
+    "west bengal"
+   ]
+  },
+  "telangana": {
+   "type": "city",
+   "country": "india",
+   "label": "Telangana",
+   "aliases": [
+    "telangana"
+   ]
+  },
+  "andhra pradesh": {
+   "type": "city",
+   "country": "india",
+   "label": "Andhra Pradesh",
+   "aliases": [
+    "andhra pradesh"
+   ]
+  },
+  "haryana": {
+   "type": "city",
+   "country": "india",
+   "label": "Haryana",
+   "aliases": [
+    "haryana"
+   ]
+  },
+  "bihar": {
+   "type": "city",
+   "country": "india",
+   "label": "Bihar",
+   "aliases": [
+    "bihar"
+   ]
+  },
+  "odisha": {
+   "type": "city",
+   "country": "india",
+   "label": "Odisha",
+   "aliases": [
+    "odisha"
+   ]
+  },
+  "assam": {
+   "type": "city",
+   "country": "india",
+   "label": "Assam",
+   "aliases": [
+    "assam"
+   ]
+  },
+  "madhya pradesh": {
+   "type": "city",
+   "country": "india",
+   "label": "Madhya Pradesh",
+   "aliases": [
+    "madhya pradesh"
+   ]
+  },
+  "jharkhand": {
+   "type": "city",
+   "country": "india",
+   "label": "Jharkhand",
+   "aliases": [
+    "jharkhand"
+   ]
+  },
+  "uttarakhand": {
+   "type": "city",
+   "country": "india",
+   "label": "Uttarakhand",
+   "aliases": [
+    "uttarakhand"
+   ]
+  },
+  "himachal pradesh": {
+   "type": "city",
+   "country": "india",
+   "label": "Himachal Pradesh",
+   "aliases": [
+    "himachal pradesh"
+   ]
+  },
+  "ontario": {
+   "type": "city",
+   "country": "canada",
+   "label": "Ontario",
+   "aliases": [
+    "ontario"
+   ]
+  },
+  "quebec": {
+   "type": "city",
+   "country": "canada",
+   "label": "Quebec",
+   "aliases": [
+    "quebec"
+   ]
+  },
+  "british columbia": {
+   "type": "city",
+   "country": "canada",
+   "label": "British Columbia",
+   "aliases": [
+    "british columbia"
+   ]
+  },
+  "alberta": {
+   "type": "city",
+   "country": "canada",
+   "label": "Alberta",
+   "aliases": [
+    "alberta"
+   ]
+  },
+  "new south wales": {
+   "type": "city",
+   "country": "australia",
+   "label": "New South Wales",
+   "aliases": [
+    "new south wales"
+   ]
+  },
+  "victoria": {
+   "type": "city",
+   "country": "australia",
+   "label": "Victoria",
+   "aliases": [
+    "victoria"
+   ]
+  },
+  "queensland": {
+   "type": "city",
+   "country": "australia",
+   "label": "Queensland",
+   "aliases": [
+    "queensland"
+   ]
+  },
+  "bavaria": {
+   "type": "city",
+   "country": "germany",
+   "label": "Bavaria",
+   "aliases": [
+    "bavaria"
+   ]
+  },
+  "catalonia": {
+   "type": "city",
+   "country": "spain",
+   "label": "Catalonia",
+   "aliases": [
+    "catalonia"
+   ]
+  }
+ },
+ "ambiguous": {
+  "turkey": null,
+  "jordan": null,
+  "georgia": "Georgia, the country or the US state?",
+  "chad": null,
+  "nice": null,
+  "reading": null,
+  "mobile": null,
+  "phoenix": null,
+  "orange": null,
+  "santiago": null,
+  "jersey": "Jersey, the island or New Jersey?",
+  "buffalo": null,
+  "la": null,
+  "sf": null,
+  "nz": null,
+  "blr": null,
+  "perth": null,
+  "cambridge": null,
+  "oxford": null,
+  "austin": null,
+  "boston": null,
+  "portland": null,
+  "washington dc": null,
+  "kiev": null,
+  "indiana": null,
+  "washington": null,
+  "virginia": null,
+  "maine": null,
+  "victoria": null
+ },
+ "neutralise": [
+  "east india",
+  "georgia tech",
+  "india ink",
+  "india pale ale",
+  "indiana jones",
+  "jordan peterson",
+  "new england",
+  "new york times",
+  "washington post",
+  "west india",
+  "west indies"
+ ],
+ "ask": {
+  "tier": "Which cities do you mean by tier 2? Name a few (for example Jaipur, Indore, Lucknow)."
+ }
+}

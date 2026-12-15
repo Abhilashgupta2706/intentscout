@@ -2,11 +2,12 @@
  "name": "buying",
  "label": "Find software",
  "sources": [
+  "stackexchange_softwarerecs",
   "github_repos",
   "hn_search"
  ],
  "recency_days": 365,
  "stable": false,
  "experimental": true,
- "rubric": "TOOLS: exact = does what was asked; maybe = closest, state the gap; flag repos not updated in 18+ months. Finish with one build-vs-buy line."
+ "rubric": "TOOLS: exact = does what was asked; maybe = closest, state the gap; flag repos not updated in 18+ months. Finish with one build-vs-buy line. Items from source stackexchange_softwarerecs are real 'which software does X?' questions: exact = the asker's need matches what was searched; say if the question is already answered (answered true) and that the link leads to the answers."
 }

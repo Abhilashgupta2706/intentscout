@@ -2,7 +2,8 @@
 Raise core.Blocked only if the whole source is unusable; partial failures use core.warn().
 A bad record or a blocked query never throws away what was already collected."""
 import json, os, re, time, urllib.parse, xml.etree.ElementTree as ET
-from core import get, item, Blocked, warn
+import core
+from core import get, item, Blocked, Schema, warn
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 BAD = (KeyError, TypeError, AttributeError, ValueError, IndexError)
@@ -237,6 +238,160 @@ def ats_boards(queries, days, arg=None):
     if not out and bad: raise Blocked("no company job board answered")
     return out
 
+# ---- v1.1 sources -------------------------------------------------------------------------------
+ATTRIBUTION = {
+    "contracts_finder": "Contains public sector information licensed under the Open Government Licence v3.0 (UK Contracts Finder).",
+    "stackexchange_softwarerecs": "Questions from Software Recommendations (softwarerecs.stackexchange.com), part of the Stack Exchange network, licensed CC BY-SA; each link goes to the original post and its author.",
+    "mastodon_tags": "Public posts on mastodon.social; each link goes to the original post. Posts by accounts that opted out of search indexing, bots and replies are skipped.",
+}
+
+CF_BASE = "https://www.contractsfinder.service.gov.uk"
+CF_SEARCH = CF_BASE + "/Published/Notices/OCDS/Search"
+_UUID_ID = re.compile(r"^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-\d+$")
+
+def _size(v):
+    if not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0: return None
+    return "small" if v < 100_000 else "medium" if v < 1_000_000 else "large"
+
+def contracts_finder(queries, days, arg=None):
+    """UK public tenders (formal bids, organisations as buyers). The API has no keyword search, so we read the newest
+    notices of the window (up to 3 pages of 100) and let the filter match locally. Open Government Licence v3.
+    Never reads the buyer's contact person; closed tenders are dropped."""
+    since = time.strftime("%Y-%m-%dT00:00:00", time.gmtime(_since(days)))
+    url, out, bad, seen_rel, now = f"{CF_SEARCH}?stages=tender&limit=100&publishedFrom={since}", [], 0, 0, time.time()
+    for _ in range(3):
+        d = _json(url)
+        rels = d.get("releases") if isinstance(d, dict) else None
+        if not isinstance(rels, list): raise Schema("Contracts Finder answered in a shape we do not know (the service may have changed)")
+        for r in rels:
+            seen_rel += 1
+            try:
+                t = r["tender"]
+                m = _UUID_ID.match(r["id"])
+                if not m: raise KeyError("id")
+                end = core.parse_ts((t.get("tenderPeriod") or {}).get("endDate"))
+                if end and end < now: continue  # closed: nobody can bid any more
+                val = (t.get("value") or {}).get("amount")
+                size = _size(val) if (t.get("value") or {}).get("currency") in (None, "GBP") else None
+                sme = (t.get("suitability") or {}).get("sme")
+                _add(out, "contracts_finder", t["title"], t.get("description") or "", f"{CF_BASE}/Notice/{m.group(1)}", t.get("datePublished") or r.get("date"),  # first publication, not the latest edit
+                     {"buyer": core.clean((r.get("buyer") or {}).get("name"), 120) or None,
+                      "value_gbp": val if size else None, "size": size, "sme_suitable": sme if isinstance(sme, bool) else None,
+                      "region": "uk", "closes": (t.get("tenderPeriod") or {}).get("endDate"), "method": t.get("procurementMethodDetails"),
+                      "rank_boost": 2 if (size == "small" and sme) else 1 if size in ("small", "medium") else 0})
+            except BAD: bad += 1; continue
+        nxt = (d.get("links") or {}).get("next")
+        if len(rels) < 100 or not isinstance(nxt, str) or not nxt.startswith(CF_SEARCH + "?"): break
+        url = nxt
+    if seen_rel and bad == seen_rel: raise Schema("Contracts Finder records no longer have the fields we read (the service may have changed)")
+    return out
+
+def stackexchange_softwarerecs(queries, days, arg=None):
+    """'Which software does X?' questions. Free, no key (300 requests a day per address; an optional free key in
+    STACKEXCHANGE_KEY raises it). We stop at once when the API sets 'backoff'."""
+    key, stop = os.environ.get("STACKEXCHANGE_KEY"), []
+    def one(q):
+        if stop: return []
+        url = ("https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=creation&site=softwarerecs&filter=withbody&pagesize=20"
+               f"&fromdate={_since(days)}&q={_q(q)}" + (f"&key={_q(key)}" if key else ""))
+        d = _json(url)
+        if not isinstance(d, dict) or not isinstance(d.get("items"), list): raise Schema("Stack Exchange answered in a shape we do not know")
+        if isinstance(d.get("quota_remaining"), int) and d["quota_remaining"] < 20:
+            warn("Stack Exchange's free daily allowance for this address is almost used up; it will refuse more requests until tomorrow."); stop.append(1)
+        if d.get("backoff"):
+            warn(f"Stack Exchange asked us to wait {d['backoff']} seconds, so we stopped after this search word."); stop.append(1)
+        out, bad = [], 0
+        for h in d["items"]:
+            try:
+                o = h.get("owner") or {}
+                _add(out, "stackexchange_softwarerecs", h["title"], h.get("body") or "", h["link"], h.get("creation_date"),
+                     {"answered": bool(h.get("is_answered")), "answer_count": h.get("answer_count"), "license": h.get("content_license")},
+                     author_url=o.get("link") if o.get("user_type") == "registered" else None)
+            except BAD: bad += 1; continue
+        if d["items"] and bad == len(d["items"]): raise Schema("Stack Exchange records no longer have the fields we read")
+        return out
+    return _each_query("Stack Exchange", queries, one)
+
+_AD = re.compile(r"\b(we(?:'re| are) hiring|now hiring|is hiring|are hiring|apply (?:now|here|today)|job opening|open position)\b", re.I)
+DEFAULT_TAGS = "getfedihired+forhire+lookingforwork"
+
+def mastodon_tags(queries, days, arg=None):
+    """Public hashtag timelines on mastodon.social (its keyword search needs a login, so only tags work).
+    Skips bots, replies, boosts, non-public posts and accounts that opted out of search indexing."""
+    tags = [t for t in re.split(r"[+,\s]+", arg or DEFAULT_TAGS) if re.fullmatch(r"\w{2,40}", t)][:6]
+    if not tags: raise Blocked("no valid hashtag given")
+    out, blocked, seen_n, bad = [], None, 0, 0
+    for tag in tags:
+        max_id = None
+        for _ in range(2):
+            url = f"https://mastodon.social/api/v1/timelines/tag/{_slug(tag.lower())}?limit=40" + (f"&max_id={_q(max_id)}" if max_id else "")
+            try: d = _json(url)
+            except Blocked as e: blocked = e; break
+            if not isinstance(d, list): raise Schema("Mastodon answered in a shape we do not know")
+            for st in d:
+                seen_n += 1
+                try:
+                    a = st["account"]
+                    if (a.get("bot") or a.get("noindex") is True or a.get("indexable") is False
+                            or st.get("reblog") or st.get("in_reply_to_id") or st.get("visibility") != "public"): continue
+                    text = st["content"]
+                    if "hiring" not in tags and _AD.search(core.clean(text, 1000)): continue  # employers' ads: not a person offering work
+                    _add(out, "mastodon_tags", core.clean(text, 80), text, st["url"], st.get("created_at"), {"tag": tag}, author_url=a.get("url"))
+                except BAD: bad += 1; continue
+            if len(d) < 40: break
+            max_id = d[-1].get("id") if isinstance(d[-1], dict) else None
+            if not max_id: break
+    if seen_n and bad == seen_n: raise Schema("Mastodon posts no longer have the fields we read")
+    if blocked and not out: raise blocked
+    if blocked: warn(f"Mastodon stopped early: {blocked}")
+    return out
+
+# ---- bring your own feed: an RSS or Atom address the user supplies (never searched for, never guessed) ----
+def _feed_items(url):
+    url = core.allow_user_url(url)
+    if not url: raise Blocked("that is not a usable https feed address")
+    if not core.robots_ok(url, lambda u, h=None: get(u, h)): raise Blocked("the site's robots.txt does not allow automated reads of it")
+    body = get(url, {"Accept": "application/atom+xml, application/rss+xml, application/xml;q=0.9, */*;q=0.1"})
+    if "<!ENTITY" in body[:5000].upper(): raise Blocked("feed uses XML entities (refused for safety)")
+    try: root = ET.fromstring(body)
+    except ET.ParseError: raise Schema("that address did not return a readable RSS or Atom feed")
+    host, out = urllib.parse.urlparse(url).hostname, []
+    def t(e, *names):
+        for n in names:
+            x = e.find(n)
+            if x is not None and (x.text or "").strip(): return x.text
+        return ""
+    A = "{http://www.w3.org/2005/Atom}"
+    for e in list(root.iter("item"))[:50]:
+        _add(out, "own_feed", t(e, "title"), t(e, "description", "{http://purl.org/rss/1.0/modules/content/}encoded"), t(e, "link"), t(e, "pubDate", "{http://purl.org/dc/elements/1.1/}date"), {"feed": host})
+    for e in list(root.iter(A + "entry"))[:50]:
+        links = [l for l in e.findall(A + "link") if l.get("rel") in (None, "alternate")]
+        _add(out, "own_feed", t(e, A + "title"), t(e, A + "content", A + "summary"), links[0].get("href") if links else "", t(e, A + "published", A + "updated"), {"feed": host})
+    if not out and not (root.tag.endswith("rss") or root.tag.endswith("feed") or root.tag.endswith("RDF")): raise Schema("that address is not an RSS or Atom feed")
+    return out
+
+def own_feed(queries, days, arg=None):
+    if not arg: raise Blocked("own_feed needs an address, for example own_feed:https://example.com/feed.xml")
+    return _feed_items(arg)
+
+def feeds_file():
+    return os.path.join(os.environ.get("INTENTSCOUT_HOME") or os.path.expanduser("~/.intentscout"), "feeds.txt")
+
+def my_feeds(queries, days, arg=None):
+    """Every feed address listed in ~/.intentscout/feeds.txt (one per line, # for comments, at most 10)."""
+    try:
+        with open(feeds_file(), encoding="utf-8-sig") as f: urls = [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")][:10]
+    except OSError: raise Blocked("no ~/.intentscout/feeds.txt")
+    out, bad = [], []
+    for u in urls:
+        try: out += _feed_items(u)
+        except Blocked as e: bad.append(f"{urllib.parse.urlparse(u).hostname or 'a feed'} ({e})")
+    if bad: warn("Your own feeds skipped: " + "; ".join(bad[:5]) + ".")
+    if not out and bad: raise Blocked("none of your own feeds could be read")
+    return out
+
 REGISTRY = {"hn_search": hn_search, "hn_hiring": hn_hiring, "hn_wants_hired": hn_wants_hired, "hn_freelance": hn_freelance,
             "github_repos": github_repos, "reddit_rss": reddit_rss,
-            "job_feeds": job_feeds, "ats_boards": ats_boards}
+            "job_feeds": job_feeds, "ats_boards": ats_boards,
+            "contracts_finder": contracts_finder, "stackexchange_softwarerecs": stackexchange_softwarerecs, "mastodon_tags": mastodon_tags,
+            "own_feed": own_feed, "my_feeds": my_feeds}
