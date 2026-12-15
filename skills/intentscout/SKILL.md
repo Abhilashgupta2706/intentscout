@@ -43,7 +43,8 @@ Use the output's `rubric`. Judge only `candidates`. For each pick give `id`, `bu
 Newest first, each with age (write "Today" for 0 days, "Yesterday" for 1, otherwise "3 days ago"; "date unknown" if missing), source name, bucket, one-line reason, a short "Brief" (see below), quote, and "More" reference links (see below). Two groups: Exact, Might be it. If the preset is experimental, say so in one line. Then:
 - "What I searched": sources that worked and any that were skipped, in plain words (from `searched` and `warnings`).
 - If only one source returned results (the rest blocked or empty), say so plainly, for example: "Only Hacker News answered this time; Reddit and others were blocked, so this is a thin view."
-- For people results, end with this exact honesty line: "Links are only what each person shared publicly or their profile page on the same site; a link can contain a username or name. No emails or phone numbers are shown." Never claim that no names are included.
+- For people results, end with this exact honesty line: "Links are only what each person shared publicly or their profile page on the same site; a link can contain a username or name. No emails or phone numbers are shown."
+- If any shown link looks like a resume, CV or shared file (a `/resume` or `/cv` path, a .pdf or .doc, or a Drive/Dropbox link), add this notice once after the list: "Some links lead to a resume or file. They are shown because the person posted them publicly in their own post so others could see them. IntentScout does not open or read them. If a file contains contact details, use them only to discuss that opportunity, do not store or share them, and follow the privacy laws where you live (for example GDPR). This is a reminder, not legal advice." Never claim that no names are included.
 - If `note` is set or nothing good was found, say so honestly and suggest one rewrite with an example.
 
 ## Rules

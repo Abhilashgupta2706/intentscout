@@ -25,6 +25,14 @@ Each result shows:
 - **A quote** copied word for word from the post. IntentScout checks that the quote really is in the post, so it cannot invent one.
 - **More links** you can click if you want to read more: the post itself, the poster's profile page on the same website, and any links the poster wrote in their own post (for example their portfolio).
 
+### About resume and file links
+Some people link to their resume or CV (often a PDF, a Google Drive file or a personal page). IntentScout shows these because the person published them in their own public post so others could see them. IntentScout never opens or reads them, and it shows a short reminder whenever one appears.
+If you open one, please be responsible:
+- Use any contact details only to talk about that opportunity.
+- Do not copy them into lists, spreadsheets or databases, and do not share or sell them.
+- Follow the privacy and anti-spam laws where you live and where the person lives (for example GDPR in Europe). If someone asks you to delete their details, do it.
+- This guide is a reminder of good practice. It is not legal advice, and IntentScout does not make your use of the results legally compliant. You are responsible for how you use them.
+
 Links are only for you to click. IntentScout never opens them and never contacts anyone. If you want to contact someone, do it yourself and be polite. Follow each website's rules and the law where you live.
 
 ## 4. Install it (once)
