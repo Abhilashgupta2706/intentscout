@@ -207,16 +207,6 @@ def _cut_paren(u):
     return u
 
 
-_DOC_HOSTS = ("drive.google.com", "docs.google.com", "dropbox.com", "onedrive.live.com", "1drv.ms", "box.com", "notion.so", "wetransfer.com")
-_DOC_PATH = re.compile(r"(resume|r[eé]sum[eé]|curriculum|(^|[/_.-])cv([/_.\-]|$)|\.(pdf|docx?|odt|rtf)$)", re.I)
-
-
-def _is_document(u):
-    p = urllib.parse.urlparse(u)
-    host = (p.hostname or "").lower()
-    return any(host == h or host.endswith("." + h) for h in _DOC_HOSTS) or bool(_DOC_PATH.search(p.path))
-
-
 def links_in(raw, limit=3):
     """Links the poster put in their own post (portfolio, site). Reference only, never fetched."""
     t = html.unescape(raw or "")
@@ -227,7 +217,6 @@ def links_in(raw, limit=3):
         if u in seen or len(u) > 300: continue
         seen.add(u)
         u = safe_url(u)
-        if u and _is_document(u): continue  # CVs and shared files can hold private details; open the post instead
         if not u or any(h in u.split("/")[2].lower() for h in _NOISE_HOSTS) or u in out or _ASSET.search(u): continue
         out.append(u)
         if len(out) >= limit: break

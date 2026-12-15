@@ -25,8 +25,6 @@ Each result shows:
 - **A quote** copied word for word from the post. IntentScout checks that the quote really is in the post, so it cannot invent one.
 - **More links** you can click if you want to read more: the post itself, the poster's profile page on the same website, and any links the poster wrote in their own post (for example their portfolio).
 
-Links to resumes, CVs and shared files (Google Drive, Dropbox and similar) are left out on purpose, because they can contain private details such as a phone number or address. Open the post to see everything the person shared.
-
 Links are only for you to click. IntentScout never opens them and never contacts anyone. If you want to contact someone, do it yourself and be polite. Follow each website's rules and the law where you live.
 
 ## 4. Install it (once)
