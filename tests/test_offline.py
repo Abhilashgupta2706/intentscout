@@ -418,4 +418,13 @@ class LinkSafety(unittest.TestCase):
         self.assertEqual(route("i wanna hire sm1 for logo design")["preset"], "hiring")
         self.assertNotEqual(route("i wanna hire me out")["preset"], "hiring")
 
+class StdinSpec(unittest.TestCase):
+    def test_run_search_reads_spec_from_stdin(self):
+        import io, subprocess
+        d = os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts")
+        p = subprocess.run([sys.executable, "-I", os.path.join(d, "run_search.py"), "-", "--dry-run"],
+                           input=json.dumps({"intent": "x", "preset": "jobs", "queries": ["a"]}), capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("would_query", p.stdout)
+
 if __name__ == "__main__": unittest.main()

@@ -24,7 +24,7 @@ or `/plugin marketplace add Abhilashgupta2706/intentscout` then `/plugin install
 ## What it is not
 Not a monitoring service: no alerts, no scheduling, no dashboards. Not LinkedIn or X coverage. Free public sources are thin, so some runs honestly say "nothing fresh found". It reports what it searched and what was skipped.
 
-The skill writes `search_spec.json` and `candidates.json` in the folder you are working in; delete them when done.
+The skill writes only `candidates.json` in the folder you are working in (the spec and ranked list go through stdin, so no file-write prompt); delete it when done.
 
 ## Known limits
 - Job sources are mostly remote and tech work. Local or trade work (electrician, welder, plumber) will rarely appear.

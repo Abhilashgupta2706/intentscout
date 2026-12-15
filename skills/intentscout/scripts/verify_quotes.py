@@ -26,7 +26,9 @@ def verify(candidates, ranked):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     with open(sys.argv[1], encoding="utf-8-sig") as f: cands = json.load(f)
-    with open(sys.argv[2], encoding="utf-8-sig") as f: ranked = json.load(f)
+    if sys.argv[2] == "-": ranked = json.loads(sys.stdin.read().lstrip("\ufeff"))  # ranked list on stdin
+    else:
+        with open(sys.argv[2], encoding="utf-8-sig") as f: ranked = json.load(f)
     cands = cands.get("candidates", cands)
     ok, bad = verify(cands, ranked)
     print(json.dumps({"verified": ok, "rejected_ids": bad}, ensure_ascii=False))

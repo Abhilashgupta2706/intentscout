@@ -42,9 +42,12 @@ def main(argv):
     if "--forget" in argv:
         had = core.forget()
         print(json.dumps({"forgot_history": had, "message": "Cleared the saved history and cached pages." if had else "Nothing to forget."})); return
-    if len(argv) < 2 or argv[1].startswith("--"): raise SystemExit("usage: run_search.py SPEC.json [--out FILE] [--dry-run] [--new-only] | --forget")
+    if len(argv) < 2 or argv[1].startswith("--"): raise SystemExit("usage: run_search.py SPEC.json|- [--out FILE] [--dry-run] [--new-only] | --forget")
     try:
-        with open(argv[1], encoding="utf-8-sig") as f: spec = json.load(f)
+        if argv[1] == "-":  # spec on stdin: no file to write, so no permission prompt for a file write
+            spec = json.loads(sys.stdin.read().lstrip("\ufeff"))
+        else:
+            with open(argv[1], encoding="utf-8-sig") as f: spec = json.load(f)
     except FileNotFoundError: raise SystemExit(f"I can't find the file {argv[1]}.")
     except ValueError as e: raise SystemExit(f"{argv[1]} is not valid JSON ({e}).")
     if not isinstance(spec, dict): raise SystemExit("spec must be a JSON object")

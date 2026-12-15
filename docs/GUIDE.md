@@ -71,7 +71,7 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 ## 7. Privacy and safety in simple words
 - It reads public posts only and keeps no account or login.
 - It saves a small list of links you have already seen in a folder called `.intentscout` in your home folder, only if you ask for "new only". Delete that folder any time, or run with `--forget`.
-- It also leaves working files named `search_spec.json`, `candidates.json` and `ranked.json` in your current folder. They are safe to delete.
+- It also leaves one working file named `candidates.json` in your current folder. It is safe to delete.
 - Contact links (WhatsApp, Telegram, Discord and similar) are never shown as reference links.
 - Details for developers: `SECURITY.md` and `skills/intentscout/references/safety.md`.
 
