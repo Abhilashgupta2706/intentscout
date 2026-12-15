@@ -1,6 +1,7 @@
 ---
 name: intentscout
 description: Read-only finder. Find clients, find jobs, hire people, or find software, from free public sources. Say "help" for the phrases. Never posts or messages anyone.
+allowed-tools: Bash(python *route_intent.py*) Bash(python *run_search.py*) Bash(python *verify_quotes.py*) Bash(python3 *route_intent.py*) Bash(python3 *run_search.py*) Bash(python3 *verify_quotes.py*) Bash(py *route_intent.py*) Bash(py *run_search.py*) Bash(py *verify_quotes.py*)
 ---
 
 # IntentScout (read-only)

@@ -53,6 +53,13 @@ Does it work in the normal Claude chat on claude.ai? Not reliably: that environm
 
 On the first reply of a session it also mentions **Lean Token**, a free tool by the same author that makes Claude use fewer tokens (less of your usage allowance). IntentScout works without it.
 
+## 5b. The "Do you want to proceed?" question
+The first time you use IntentScout, Claude Code may stop and ask "Do you want to proceed?" before running one of IntentScout's small helper programs (for example `route_intent.py`). That is Claude Code's normal safety check, not an error.
+- The helper programs only read public websites and print text. They send nothing about you anywhere.
+- Press **1 (Yes)** to allow it once. Press **2 (Yes, and don't ask again)** to stop being asked. Option 2 allows *all* `python` commands in that project, so choose it only if you are comfortable with that. If you want to be careful, keep pressing 1.
+- Press **No** (or Esc) any time. Nothing runs, and nothing is lost.
+- IntentScout's skill file lists its own three helper programs as pre-approved, which may remove the question in your version of Claude Code. If you still see it, the steps above apply.
+
 ## 6. Things to know (honest limits)
 - **Free sources are thin.** Some searches find nothing. It then says so and tells you what it searched.
 - **Mostly remote and tech work.** Local trades (plumber, welder, electrician) rarely appear. For those, a local directory is faster.
