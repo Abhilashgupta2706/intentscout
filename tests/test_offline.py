@@ -386,4 +386,36 @@ class ReferenceLinks(unittest.TestCase):
             self.assertIsNone(core.safe_url(bad), bad)
         self.assertIn('spec["preset"] == "hiring"', inspect.getsource(run_search))
 
+class LinkSafety(unittest.TestCase):
+    def test_regional_and_contact_sites_are_refused(self):
+        for u in ("https://indeed.co.in/x", "https://linkedin.cn/in/a", "https://discordapp.com/users/1",
+                  "https://telegram.dog/a", "https://www.youtube.com/watch?v=abc"):
+            self.assertIsNone(core.safe_url(u), u)
+        self.assertEqual(core.safe_url("https://ok.com/portfolio/2024"), "https://ok.com/portfolio/2024")
+    def test_typed_blocked_sites_leave_the_text(self):
+        t = core.clean("see linkedin.com/in/john or www.upwork.com/f/x or x.com/john or discord.gg/abc or t.me/john and box.com/a")
+        for bad in ("linkedin", "upwork", " x.com", "discord", "t.me/john"): self.assertNotIn(bad, t)
+        self.assertIn("box.com/a", t)
+    def test_only_links_that_work(self):
+        self.assertEqual(core.links_in('<a href="https://drive.example/d/abcdef/view">https://drive.example/d/abc...</a>'), ["https://drive.example/d/abcdef/view"])
+        self.assertEqual(core.links_in("(see https://en.wikipedia.org/wiki/A_(b))."), ["https://en.wikipedia.org/wiki/A_(b)"])
+        self.assertEqual(core.links_in("https://remotive.com/job/track/1/blank.gif https://www.arbeitnow.nl/x https://a.example/p.jpg"), [])
+    def test_review_bypasses(self):
+        for s in ("linkedin.com./in/john", "linkedin.com:443/in/john", "...linkedin.com/in/john", "_t.me/john", "in.linkedin.com?x", "linkedin.com" + chr(92) + "in" + chr(92) + "john"):
+            self.assertEqual(core.clean("see " + s), "see [link removed]", s)
+        self.assertNotIn("john", core.clean("john.doe@indeed.com/jobs"))
+        for u in ("https://web.archive.org/web/2020/https://www.linkedin.com/in/jo", "https://twitter.co.uk/a",
+                  "https://drive.google.com/open?id=abc", "https://play.google.com/store/apps/details?id=a"):
+            self.assertIsNone(core.safe_url(u), u)
+        self.assertEqual(core.links_in("https://drive.example.com/file/d/1AbC..."), [])
+        self.assertEqual(core.links_in("[CV](https://jo.dev/cv)** (https://jo.dev),and"), ["https://jo.dev/cv", "https://jo.dev"])
+    def test_long_input_is_fast(self):
+        start = time.time()
+        core.clean("a." * 20000, 4000); core.links_in("<a href=x>" * 5000)
+        core.links_in("https://a.com/" + ")." * 60000)
+        self.assertLess(time.time() - start, 2)
+    def test_wanna_hire(self):
+        self.assertEqual(route("i wanna hire sm1 for logo design")["preset"], "hiring")
+        self.assertNotEqual(route("i wanna hire me out")["preset"], "hiring")
+
 if __name__ == "__main__": unittest.main()

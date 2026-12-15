@@ -15,7 +15,7 @@ def verify(candidates, ranked):
             continue
         c = by_id.get(str(r.get("id")))
         q = norm(r.get("quote", ""))
-        q_real = re.sub(r"(email|phone) removed", "", q).strip()  # a redaction marker is not evidence
+        q_real = re.sub(r"(email|phone|link) removed", "", q).strip()  # a redaction marker is not evidence
         if c and len(q_real) >= MIN_QUOTE and len(q) >= MIN_QUOTE and q in norm(c["title"] + " " + c["text"]):
             ok.append({**r, "url": c["url"], "age_days": c.get("age_days"), "source": c["source"],
                        "links": c.get("links", []), "author_url": c.get("author_url")})

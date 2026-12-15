@@ -25,7 +25,7 @@ Run `python "<skill folder>/scripts/route_intent.py" "<user text>"` (`python3` i
 Presets: `selling` = Find clients (experimental), `jobs` = Find jobs, `hiring` = Hire people (experimental), `buying` = Find software (experimental).
 
 ## Coverage: say it before searching
-Sources are mostly remote and tech. If the request is local or trade work (electrician, welder, plumber, cook, driver and the like), say in one line that little will turn up and that a local job board or shop is likely faster; search only if they still want it. "Find clients" is often noise, especially when Reddit is blocked.
+Sources are mostly remote and tech. If the request is local or trade work (electrician, welder, plumber, cook, driver and the like) or buying hardware, say in one line before searching that little may turn up and a local job board, directory or shop is likely faster; then search. "Find clients" is often noise, especially when Reddit is blocked.
 
 ## 2. One question at most
 If something essential is missing (what exactly, remote/location, what you sell), ask ONE short question with a default so "go" works. Skip it if the text is already clear.
@@ -52,7 +52,3 @@ Newest first, each with age ("3 days ago", "date unknown"), source name, bucket,
 - Outreach is the user's job. You may offer wording only if asked, and never send it.
 - Sources blocked or rate-limited: say so, do not retry in a loop, no workarounds.
 - See `references/safety.md`.
-
-
-## Local and trade work
-If the request is local trade or in-person work (plumber, welder, electrician, driver) or hardware (a laptop), say in one line before searching: these free sources are mostly remote and tech, so little may turn up and a local directory or shop site is likely faster. Then search anyway.

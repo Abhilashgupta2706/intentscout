@@ -26,6 +26,9 @@ def warn(msg):
     WARNINGS.append(msg)
 
 
+_REGIONAL = re.compile(r"(^|\.)(linkedin|indeed|glassdoor|upwork|fiverr|twitter)\.(com?\.)?[a-z]{2}$")  # indeed.co.in, linkedin.cn
+
+
 def _denied(host):
     import unicodedata
     host = unicodedata.normalize("NFKC", host or "").lower().replace("\u3002", ".").rstrip(".")
@@ -33,11 +36,13 @@ def _denied(host):
         host = host.encode("idna").decode("ascii")
     except UnicodeError:
         return True  # unparseable host: refuse
-    return any(host == d or host.endswith("." + d) for d in DENY_DOMAINS)
+    return any(host == d or host.endswith("." + d) for d in DENY_DOMAINS) or bool(_REGIONAL.search(host))
 
 
-CONTACT_HOSTS = ("wa.me", "whatsapp.com", "t.me", "telegram.me", "discord.gg", "discord.com", "signal.me", "calendly.com", "cal.com", "m.me", "telegram.org", "web.telegram.org", "zoom.us", "linktr.ee")
-_NOISE_HOSTS = ("reddit.com", "redd.it", "redditmedia.com", "ycombinator.com", "algolia.com")
+CONTACT_HOSTS = ("wa.me", "whatsapp.com", "t.me", "telegram.me", "telegram.dog", "telegram.org", "discord.gg", "discord.com", "discordapp.com", "signal.me", "calendly.com", "cal.com", "m.me", "telegram.org", "web.telegram.org", "zoom.us", "linktr.ee")
+_NEEDS_QUERY = ("watch", "open", "details", "view", "item", "page", "show", "index.php", "profile.php")
+_NOISE_HOSTS = ("reddit.com", "redd.it", "redditmedia.com", "ycombinator.com", "algolia.com",
+                "arbeitnow.", "remotive.com", "weworkremotely.com")  # job boards' own footer and tracking links
 
 
 def safe_url(u):
@@ -52,6 +57,8 @@ def safe_url(u):
     if p.scheme != "https" or not host or "." not in host or p.username or p.password: return None
     if "%" in p.netloc or not re.fullmatch(r"[a-z0-9.-]+", host) or re.fullmatch(r"[\d.]+", host) or _denied(host): return None
     if any(host == d or host.endswith("." + d) for d in CONTACT_HOSTS) or "@" in urllib.parse.unquote(p.path) or re.search(r"\d{8,}", re.sub(r"[\s+()-]", "", urllib.parse.unquote(p.path))): return None  # contact channels are never reference links
+    if _BARE_SITE.search(urllib.parse.unquote(p.path)): return None  # archive or redirect wrapper around a blocked site
+    if p.query and p.path.rstrip("/").rsplit("/", 1)[-1] in _NEEDS_QUERY: return None  # opens nothing without its query
     return urllib.parse.urlunparse((p.scheme, p.netloc, p.path, "", "", ""))
 
 
@@ -128,6 +135,10 @@ _EMAIL2 = re.compile(r"(?<![\w.+-])[\w.+-]+(?:\s+(?:at|\(at\)|\[at\])\s+[\w-]+\s
 _PHONE = re.compile(r"\+?\(?\d[\d\s().-]{8,}\d")
 
 
+# Blocked and contact sites typed without "https://", which _URL does not catch.
+_BARE_SITE = re.compile(r"(?<![a-z0-9])(?:(?:linkedin|indeed|glassdoor|upwork|fiverr|twitter)\.(?:com?\.)?[a-z]{2,3}|x\.com|t\.co|lnkd\.in|wa\.me|whatsapp\.com|t\.me|telegram\.(?:me|dog|org)|discord(?:app)?\.(?:gg|com))\.?(?::\d+)?[/\\?#]", re.I)
+
+
 _BYLINE = re.compile(r"submitted by\s+/u/\S+")
 
 
@@ -148,6 +159,7 @@ def clean(text, limit=400):
     t = _URL.sub("", t)
     t = _EMAIL.sub("[email removed]", t)
     t = _EMAIL2.sub("[email removed]", t)
+    t = re.sub(r"\S+", lambda m: "[link removed]" if _BARE_SITE.search(m.group()) else m.group(), t)  # after emails, so no half address stays
     t = _PHONE.sub(_no_phone, t)
     t = _BYLINE.sub("", t)
     return _WS.sub(" ", t).strip()[:limit]
@@ -179,19 +191,33 @@ def parse_ts(v):
 
 
 _HREF = re.compile(r"""href=["'](https?://[^"'\s<>]+)""", re.I)
-_BARE = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
+_BARE = re.compile(r"https?://[^\s<>\"'\]]+", re.I)
+_ANCHOR = re.compile(r"<a\b[^<>]*>[^<]*</a>", re.I)  # anchor text is often a cut-off copy of the href
+_ASSET = re.compile(r"\.(gif|jpe?g|png|webp|svg)$", re.I)
+
+
+def _cut_paren(u):
+    """Stop at the first ")" that the link did not open (markdown, "(see url)")."""
+    depth = 0
+    for i, ch in enumerate(u):
+        if ch == "(": depth += 1
+        elif ch == ")":
+            if not depth: return u[:i]
+            depth -= 1
+    return u
 
 
 def links_in(raw, limit=3):
     """Links the poster put in their own post (portfolio, site). Reference only, never fetched."""
     t = html.unescape(raw or "")
     seen, out = set(), []
-    for u in _HREF.findall(t) + _BARE.findall(t):
-        u = u.rstrip(".,;:!?")
+    for u in _HREF.findall(t) + _BARE.findall(_ANCHOR.sub(" ", t)):
+        if len(u) > 600 or u.rstrip(")],;:!?").endswith(("...", "\u2026")): continue  # cut off by the source site
+        u = _cut_paren(u).rstrip(".,;:!?*_")
         if u in seen or len(u) > 300: continue
         seen.add(u)
         u = safe_url(u)
-        if not u or any(h in u.split("/")[2].lower() for h in _NOISE_HOSTS) or u in out: continue
+        if not u or any(h in u.split("/")[2].lower() for h in _NOISE_HOSTS) or u in out or _ASSET.search(u): continue
         out.append(u)
         if len(out) >= limit: break
     return out
