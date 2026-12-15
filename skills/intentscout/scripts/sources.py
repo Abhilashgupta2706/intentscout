@@ -83,6 +83,11 @@ def hn_hiring(queries, days, arg=None):
     return [i for i in _hn_thread_comments("Who is hiring", "hn_hiring", queries)
             if "willing to relocate:" not in i["text"].lower() and not i["text"].lower().startswith("seeking work")]
 
+def hn_freelance(queries, days, arg=None):
+    """Buyers only: people who wrote 'SEEKING FREELANCER' in the monthly freelancer thread."""
+    return [i for i in _hn_thread_comments("Seeking freelancer", "hn_freelance", queries)
+            if re.match(r"\W*seeking\s+freelancer", i["text"], re.I)]
+
 def hn_wants_hired(queries, days, arg=None):
     return _hn_thread_comments("Who wants to be hired", "hn_wants_hired", queries)
 
@@ -129,7 +134,7 @@ def reddit_rss(queries, days, arg="all"):
                      link.get("href"), e.findtext("a:updated", None, ns),
                      author_url=e.findtext("a:author/a:uri", None, ns))
     if blocked:
-        warn("Reddit blocked us for: " + ", ".join(sorted(set(blocked))) + " (skipped). Try again later or from a home connection.")
+        warn("Reddit refused our requests for: " + ", ".join(sorted(set(blocked))) + " (skipped). Reddit often blocks automated reads, even from a home connection, so this is usually not your network.")
     if not out and blocked and len(blocked) == len(subs):
         raise Blocked("Reddit blocked all requests")
     return out
@@ -198,6 +203,6 @@ def ats_boards(queries, days, arg=None):
     if not out and bad: raise Blocked("no company job board answered")
     return out
 
-REGISTRY = {"hn_search": hn_search, "hn_hiring": hn_hiring, "hn_wants_hired": hn_wants_hired,
+REGISTRY = {"hn_search": hn_search, "hn_hiring": hn_hiring, "hn_wants_hired": hn_wants_hired, "hn_freelance": hn_freelance,
             "github_repos": github_repos, "reddit_rss": reddit_rss,
             "job_feeds": job_feeds, "ats_boards": ats_boards}

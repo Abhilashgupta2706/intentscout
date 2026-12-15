@@ -2,11 +2,12 @@
  "name": "selling",
  "label": "Find clients",
  "sources": [
+  "hn_freelance",
   "hn_search",
   "reddit_rss:smallbusiness+webdev+forhire+Entrepreneur+SaaS+startups"
  ],
  "recency_days": 30,
  "stable": false,
  "experimental": true,
- "rubric": "exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied."
+ "rubric": "exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied. Items from source hn_freelance are real buyers (they wrote 'seeking freelancer'): prefer them as exact when the skill matches. Drop 'maybe' results that only share an opinion or discuss the topic without a need."
 }

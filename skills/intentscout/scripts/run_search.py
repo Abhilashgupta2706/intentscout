@@ -112,7 +112,7 @@ def main(argv):
     for it in out: it.pop("_score", None)
     note = None
     if status and all(str(v).startswith("skipped") or v == "unknown source" for v in status.values()):
-        note = "Every source was blocked or unreachable, so nothing could be searched. Try again later or from a home connection."
+        note = "Every source refused or could not be reached, so nothing could be searched. Some sites block automated reads; try again later. If it keeps happening, say so in an issue."
     elif not out and fresh:
         note = f"All {fresh} matches were already shown to you before. Run with --forget to see them again, or try new words."
     elif not out:

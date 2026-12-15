@@ -453,4 +453,19 @@ class FlagForm(unittest.TestCase):
         p = subprocess.run([sys.executable, "-I", os.path.join(d, "verify_quotes.py"), f, "--pick", "1|exact|hello world quote here"], capture_output=True, text=True)
         self.assertEqual(len(json.loads(p.stdout)["verified"]), 1, p.stderr)
 
+class FreelanceSource(unittest.TestCase):
+    def test_only_seeking_freelancer_posts(self):
+        def fake(u, *a, **k):
+            if "author_whoishiring" in u:
+                return json.dumps({"hits": [{"objectID": "9", "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)"}]})
+            return json.dumps({"hits": [
+                {"objectID": "1", "parent_id": 9, "comment_text": "SEEKING FREELANCER | React dev needed", "created_at_i": 5},
+                {"objectID": "2", "parent_id": 9, "comment_text": "SEEKING WORK | React dev available", "created_at_i": 6}]})
+        orig = sources.get; sources.get = fake
+        try:
+            out = sources.hn_freelance(["react"], 30)
+        finally: sources.get = orig
+        self.assertEqual([i["source"] for i in out], ["hn_freelance"])
+        self.assertEqual(len(out), 1)
+
 if __name__ == "__main__": unittest.main()
