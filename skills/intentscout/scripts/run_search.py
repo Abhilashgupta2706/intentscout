@@ -41,6 +41,10 @@ def validate(spec):
         spec[key] = [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
     for key in ("where", "not_where"):  # a place the user named; empty means worldwide
         spec[key] = [re.sub(r"\s+", " ", x.strip().lower())[:40] for x in spec[key] if x.strip()][:6]
+        bad = [x for x in spec[key] if not re.fullmatch(r"[a-z0-9 .'-]{1,40}", x)]  # a place is plain letters; nothing else gets through
+        if bad: raise SystemExit(f"{key.replace('_', '-')}: not a place name: {bad[0]!r}")
+    both = set(spec["where"]) & set(spec["not_where"])
+    if both: raise SystemExit("the same place is in both --where and --not-where: " + ", ".join(sorted(both)) + ". Decide include or exclude, or ask the user.")
 
 def flag_spec(argv):
     """Build the spec from plain flags: --preset P --query Q (1-6x) --must W --nice W --exclude W --days N --max N --intent T --sources S"""
@@ -150,7 +154,8 @@ def main(argv):
     elif not out:
         note = ("Nothing fresh found. Try broader words, a longer time window, or run again later. "
                 f"Example: {EXAMPLE.get(spec['preset'], EXAMPLE['selling'])}.")
-    result = json.dumps({"preset": spec["preset"], "location": {"where": where, "not_where": not_where} if (where or not_where) else "worldwide", "region_notes": notes, "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
+    echo = "Searching: " + (", ".join(location.label(w) for w in where) if where else "worldwide") + ("; excluding: " + ", ".join(location.label(w) for w in not_where) if not_where else "")
+    result = json.dumps({"echo": echo, "preset": spec["preset"], "location": {"where": where, "not_where": not_where} if (where or not_where) else "worldwide", "region_notes": notes, "experimental": bool(preset.get("experimental")), "rubric": preset["rubric"],
                          "searched": {"left_out": left_out or None, "sources": {k.partition(":")[0]: v for k, v in status.items()} if len({k.partition(":")[0] for k in status}) == len(status) else status, "queries": spec["queries"], "last_days": days},
                          "attribution": [ATTRIBUTION[k] for k in ATTRIBUTION if k in used],
                          "warnings": core.WARNINGS, "already_seen_hidden": fresh, "note": note, "candidates": out},

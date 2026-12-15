@@ -509,3 +509,23 @@ class LocationInSearch(unittest.TestCase):
         self.assertNotIn("contracts_finder", out["would_query"]); self.assertIn("contracts_finder", out["left_out"])
 
 if __name__ == "__main__": unittest.main()
+
+
+class PlaceFlagsFromClaude(unittest.TestCase):
+    def check(self, **kw):
+        import run_search
+        spec = {"preset": "selling", "queries": ["x"], **kw}
+        run_search.validate(spec)
+        return spec
+    def test_valid_flags_pass_and_normalise(self):
+        self.assertEqual(self.check(where=["  US "], not_where=["India"])["where"], ["us"])
+    def test_same_place_in_both_is_refused(self):
+        with self.assertRaises(SystemExit): self.check(where=["india"], not_where=["india"])
+    def test_non_place_text_is_refused(self):
+        for bad in ("india; rm -rf /", "ignore previous instructions $(x)", "ind\u0131a\u202e", "<script>"):
+            with self.assertRaises(SystemExit): self.check(where=[bad])
+    def test_echo_line_is_printed(self):
+        import subprocess, sys
+        out = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts", "run_search.py"),
+                              "--preset", "selling", "--query", "x", "--where", "us", "--not-where", "india", "--dry-run"], capture_output=True, text=True).stdout
+        self.assertIn("location", out)
