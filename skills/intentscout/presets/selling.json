@@ -2,11 +2,13 @@
  "name": "selling",
  "label": "Find clients",
  "sources": [
+  "hn_freelance",
+  "contracts_finder",
   "hn_search",
   "reddit_rss:smallbusiness+webdev+forhire+Entrepreneur+SaaS+startups"
  ],
  "recency_days": 30,
  "stable": false,
  "experimental": true,
- "rubric": "exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied."
+ "rubric": "exact = a post where someone asks for or clearly needs what the user sells. maybe = describes the pain without asking, or is older or unclear (say which). Drop sellers' own promo posts and job ads. Give the buyer's own words as the quote, an intent type (asking, complaining, comparing, switching) and say if many vendors already replied. Items from source hn_freelance are real buyers (they wrote 'seeking freelancer'): prefer them as exact when the skill matches. Drop 'maybe' results that only share an opinion or discuss the topic without a need. Items from source contracts_finder are formal UK public tenders from organisations, not casual leads: say so, and show the item's buyer, value_gbp, sme_suitable and closes fields in plain words (value in pounds, 'open to small businesses: yes/no/unknown', closing date). Call a tender exact only if its subject matches what the user sells; a tender is a formal bid with paperwork and a deadline, so also say whether it looks small enough for one person or a small firm (size small/medium/large)."
 }

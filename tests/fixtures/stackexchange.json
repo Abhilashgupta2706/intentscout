@@ -1,0 +1,47 @@
+{
+ "items": [
+  {
+   "tags": [
+    "invoice",
+    "app"
+   ],
+   "owner": {
+    "account_id": 1,
+    "reputation": 21,
+    "user_id": 1,
+    "user_type": "registered",
+    "display_name": "someone",
+    "link": "https://softwarerecs.stackexchange.com/users/1/someone"
+   },
+   "is_answered": false,
+   "view_count": 30,
+   "answer_count": 0,
+   "score": 1,
+   "last_activity_date": 1747751194,
+   "creation_date": 1747751194,
+   "question_id": 92314,
+   "content_license": "CC BY-SA 4.0",
+   "link": "https://softwarerecs.stackexchange.com/questions/92314/invoice-app-for-small-shop",
+   "title": "Invoice app for a small auto parts shop?",
+   "body": "<p>I run a small shop and need invoice software with stock tracking. Any recommendations? Mail me at me@example.org</p>"
+  },
+  {
+   "tags": [
+    "css"
+   ],
+   "owner": {
+    "user_type": "does_not_exist"
+   },
+   "is_answered": true,
+   "answer_count": 2,
+   "creation_date": 1747000000,
+   "content_license": "CC BY-SA 4.0",
+   "link": "https://softwarerecs.stackexchange.com/questions/92000/lightweight-alternative-to-tailwind",
+   "title": "Lightweight alternatives to Tailwind CSS for static sites?",
+   "body": "<p>Looking for a lighter option.</p>"
+  }
+ ],
+ "has_more": false,
+ "quota_max": 300,
+ "quota_remaining": 294
+}

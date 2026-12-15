@@ -1,0 +1,291 @@
+{
+ "uri": "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=tender&limit=100",
+ "version": "1.1",
+ "license": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+ "releases": [
+  {
+   "ocid": "ocds-b5fd17-1",
+   "id": "00000001-aaaa-bbbb-cccc-000000000001-924571",
+   "language": "en",
+   "date": "2026-12-14T17:45:04Z",
+   "tag": [
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t1",
+    "title": "Website redesign and hosting for a county museum",
+    "description": "Redesign the museum website, migrate content and host it for 3 years. Questions to procurement@example.org or 0151 000 0000.",
+    "datePublished": "2026-12-14T17:45:04Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": "2027-01-20T12:00:00Z"
+    },
+    "suitability": {
+     "sme": true,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services",
+    "value": {
+     "amount": 45000,
+     "currency": "GBP"
+    }
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example County Museum",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example County Museum"
+   }
+  },
+  {
+   "ocid": "ocds-b5fd17-2",
+   "id": "00000002-aaaa-bbbb-cccc-000000000002-924572",
+   "language": "en",
+   "date": "2026-12-13T10:00:00Z",
+   "tag": [
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t2",
+    "title": "Digital transformation delivery partner",
+    "description": "A delivery partner for a multi-year digital programme.",
+    "datePublished": "2026-12-13T10:00:00Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": "2027-02-01T12:00:00Z"
+    },
+    "suitability": {
+     "sme": false,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services",
+    "value": {
+     "amount": 1900000,
+     "currency": "GBP"
+    }
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example Regulator",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example Regulator"
+   }
+  },
+  {
+   "ocid": "ocds-b5fd17-3",
+   "id": "00000003-aaaa-bbbb-cccc-000000000003-924573",
+   "language": "en",
+   "date": "2026-12-14T16:38:04Z",
+   "tag": [
+    "tenderAmendment"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t3",
+    "title": "Survey data processing",
+    "description": "Process survey data and deliver cleaned datasets.",
+    "datePublished": "2026-12-12T09:00:00Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": "2027-01-10T12:00:00Z"
+    },
+    "suitability": {
+     "sme": true,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services",
+    "value": {
+     "amount": 250000,
+     "currency": "GBP"
+    }
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example Council",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example Council"
+   }
+  },
+  {
+   "ocid": "ocds-b5fd17-4",
+   "id": "00000004-aaaa-bbbb-cccc-000000000004-924574",
+   "language": "en",
+   "date": "2026-11-20T09:00:00Z",
+   "tag": [
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t4",
+    "title": "Website accessibility audit (closed)",
+    "description": "Audit of a website.",
+    "datePublished": "2026-11-20T09:00:00Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": "2026-12-01T12:00:00Z"
+    },
+    "suitability": {
+     "sme": true,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services",
+    "value": {
+     "amount": 9000,
+     "currency": "GBP"
+    }
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example Trust",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example Trust"
+   }
+  },
+  {
+   "ocid": "ocds-b5fd17-5",
+   "id": "00000005-aaaa-bbbb-cccc-000000000005-924575",
+   "language": "en",
+   "date": "2026-12-11T09:00:00Z",
+   "tag": [
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t5",
+    "title": "Website content management support",
+    "description": "Support for a content management system.",
+    "datePublished": "2026-12-11T09:00:00Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": null
+    },
+    "suitability": {
+     "sme": null,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services"
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example Agency",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example Agency"
+   }
+  },
+  {
+   "ocid": "ocds-b5fd17-6",
+   "id": "00000001-aaaa-bbbb-cccc-000000000001-924579",
+   "language": "en",
+   "date": "2026-12-14T18:00:00Z",
+   "tag": [
+    "tender"
+   ],
+   "initiationType": "tender",
+   "tender": {
+    "id": "t6",
+    "title": "Website redesign and hosting for a county museum",
+    "description": "Duplicate release of the same notice.",
+    "datePublished": "2026-12-14T18:00:00Z",
+    "status": "active",
+    "procurementMethodDetails": "Open procedure",
+    "tenderPeriod": {
+     "endDate": "2027-01-20T12:00:00Z"
+    },
+    "suitability": {
+     "sme": true,
+     "vcse": false
+    },
+    "mainProcurementCategory": "services",
+    "value": {
+     "amount": 45000,
+     "currency": "GBP"
+    }
+   },
+   "parties": [
+    {
+     "id": "GB-CFS-1",
+     "name": "Example County Museum",
+     "contactPoint": {
+      "name": "Pat Example",
+      "email": "procurement@example.org",
+      "telephone": "0151 000 0000"
+     },
+     "roles": [
+      "buyer"
+     ]
+    }
+   ],
+   "buyer": {
+    "id": "GB-CFS-1",
+    "name": "Example County Museum"
+   }
+  }
+ ]
+}

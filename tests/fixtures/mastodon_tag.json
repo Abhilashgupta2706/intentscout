@@ -1,0 +1,184 @@
+[
+ {
+  "id": "10001",
+  "created_at": "2026-12-14T10:01:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u1/10001",
+  "content": "<p>Freelance React developer, available from January, remote. Portfolio <a href=\"https://example.dev/me\">example.dev/me</a> <a href=\"https://mastodon.social/tags/getfedihired\" class=\"hashtag\">#getfedihired</a></p>",
+  "reblog": null,
+  "account": {
+   "id": "1",
+   "username": "u1",
+   "acct": "u1",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u1"
+  },
+  "tags": []
+ },
+ {
+  "id": "10002",
+  "created_at": "2026-12-14T10:02:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u2/10002",
+  "content": "<p>Open to work: data analyst, Seattle. #getfedihired</p>",
+  "reblog": null,
+  "account": {
+   "id": "2",
+   "username": "u2",
+   "acct": "u2",
+   "bot": true,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u2"
+  },
+  "tags": []
+ },
+ {
+  "id": "10003",
+  "created_at": "2026-12-14T10:03:00.000Z",
+  "in_reply_to_id": "999",
+  "visibility": "public",
+  "url": "https://mastodon.social/@u3/10003",
+  "content": "<p>Available for hire, designer. #forhire</p>",
+  "reblog": null,
+  "account": {
+   "id": "3",
+   "username": "u3",
+   "acct": "u3",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u3"
+  },
+  "tags": []
+ },
+ {
+  "id": "10004",
+  "created_at": "2026-12-14T10:04:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u4/10004",
+  "content": "<p>Boosted: available for hire #forhire</p>",
+  "reblog": {
+   "id": "1"
+  },
+  "account": {
+   "id": "4",
+   "username": "u4",
+   "acct": "u4",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u4"
+  },
+  "tags": []
+ },
+ {
+  "id": "10005",
+  "created_at": "2026-12-14T10:05:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u5/10005",
+  "content": "<p>Available for hire, writer. #forhire</p>",
+  "reblog": null,
+  "account": {
+   "id": "5",
+   "username": "u5",
+   "acct": "u5",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": true,
+   "url": "https://mastodon.social/@u5"
+  },
+  "tags": []
+ },
+ {
+  "id": "10006",
+  "created_at": "2026-12-14T10:06:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u6/10006",
+  "content": "<p>Available for hire, illustrator. #forhire</p>",
+  "reblog": null,
+  "account": {
+   "id": "6",
+   "username": "u6",
+   "acct": "u6",
+   "bot": false,
+   "discoverable": true,
+   "indexable": false,
+   "noindex": false,
+   "url": "https://mastodon.social/@u6"
+  },
+  "tags": []
+ },
+ {
+  "id": "10007",
+  "created_at": "2026-12-14T10:07:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u7/10007",
+  "content": "<p>We're hiring a senior engineer! Apply now. #getfedihired</p>",
+  "reblog": null,
+  "account": {
+   "id": "7",
+   "username": "u7",
+   "acct": "u7",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u7"
+  },
+  "tags": []
+ },
+ {
+  "id": "10008",
+  "created_at": "2026-12-14T10:08:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "private",
+  "url": "https://mastodon.social/@u8/10008",
+  "content": "<p>Followers only: available for hire #forhire</p>",
+  "reblog": null,
+  "account": {
+   "id": "8",
+   "username": "u8",
+   "acct": "u8",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u8"
+  },
+  "tags": []
+ },
+ {
+  "id": "10009",
+  "created_at": "2026-12-14T10:09:00.000Z",
+  "in_reply_to_id": null,
+  "visibility": "public",
+  "url": "https://mastodon.social/@u9/10009",
+  "content": "<p>Backend engineer looking for work, Python and Go, EU timezone. #lookingforwork</p>",
+  "reblog": null,
+  "account": {
+   "id": "9",
+   "username": "u9",
+   "acct": "u9",
+   "bot": false,
+   "discoverable": true,
+   "indexable": true,
+   "noindex": false,
+   "url": "https://mastodon.social/@u9"
+  },
+  "tags": []
+ }
+]

@@ -63,7 +63,7 @@ class Adapters(unittest.TestCase):
         self.patch(lambda u, *a, **k: json.dumps({"hits": [{"objectID": "1", "title": "Ask HN: invoice reminders?", "created_at_i": 5}]}))
         self.assertEqual(sources.hn_search(["invoice"], 30)[0]["ts"], 5)
     def test_reddit_one_blocked_sub_does_not_kill_others(self):
-        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Need dev</title><link href="https://www.reddit.com/r/x/1"/><updated>2023-11-14T22:13:20Z</updated><content>hire</content></entry></feed>'
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>[FOR HIRE] Need dev</title><link href="https://www.reddit.com/r/x/1"/><updated>2023-11-14T22:13:20Z</updated><content>hire</content></entry></feed>'
         def fake(u, *a, **k):
             if "/r/blocked/" in u: raise core.Blocked("blocked")
             return xml
@@ -191,7 +191,7 @@ class Round1Fixes(unittest.TestCase):
         self.patch(fake)
         self.assertEqual(len(sources.job_feeds(["x"], 30)), 2)
     def test_reddit_entry_without_link(self):
-        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>no link</title></entry><entry><title>ok</title><link href="https://www.reddit.com/r/x/1"/></entry></feed>'
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>no link</title></entry><entry><title>[FOR HIRE] ok</title><link href="https://www.reddit.com/r/x/1"/></entry></feed>'
         self.patch(lambda u, *a, **k: xml)
         self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire")), 1)
     def test_blocked_second_query_keeps_first_results(self):
@@ -214,8 +214,8 @@ class Round1Fixes(unittest.TestCase):
         for bad in ({"max_items": "abc"}, {"queries": [1]}, {"queries": [" "]}, {"recency_days": "x"}, {"max_items": 1e999}, {"sources": [1]}):
             spec = {"intent": "x", "preset": "jobs", "queries": ["a"], **bad}
             with self.assertRaises(SystemExit): run_search.validate(spec)
-        spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": -5}
-        run_search.validate(spec); self.assertEqual(spec["max_items"], 1)
+        for bad in (-5, 0, True):
+            with self.assertRaises(SystemExit): run_search.validate({"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": bad})
         spec = {"intent": "x", "preset": "jobs", "queries": ["a"], "max_items": None, "recency_days": None, "nice": None, "must": "remote"}
         run_search.validate(spec); self.assertEqual((spec["max_items"], spec["must"], spec["nice"]), (30, ["remote"], []))
         self.assertNotIn("recency_days", spec)
@@ -310,7 +310,7 @@ class HiringWork(unittest.TestCase):
     def test_no_github_people_source(self):
         self.assertNotIn("github_people", sources.REGISTRY)
         with open(os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "presets", "hiring.json"), encoding="utf-8") as f: d = json.load(f)
-        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire"])
+        self.assertEqual(d["sources"], ["hn_wants_hired", "reddit_rss:forhire|offer", "mastodon_tags:getfedihired+forhire+lookingforwork"])
 
 
 class PanelFindings(unittest.TestCase):
@@ -358,5 +358,132 @@ class FinalReview(unittest.TestCase):
         self.assertEqual(route("anyone hiring?")["others"], [])
         self.assertEqual(route("i want to hire me a developer")["preset"], "hiring")
         self.assertEqual(route("i have no job")["topic"], "")
+
+class ReferenceLinks(unittest.TestCase):
+    def test_links_and_author(self):
+        raw = 'Dev here. <a href="https://myfolio.dev/me">x</a> and https://linkedin.com/in/x and mail a@b.co'
+        it = core.item("hn", "t", raw, "https://news.ycombinator.com/item?id=1", None, None, "https://news.ycombinator.com/user?id=bob")
+        self.assertEqual(it["links"], ["https://myfolio.dev/me"])
+        self.assertEqual(it["author_url"], "https://news.ycombinator.com/user?id=bob")
+        self.assertNotIn("a@b.co", it["text"])
+        self.assertIsNone(core.item("hn", "t", "x", "https://a.b/c", None, None, "javascript:alert(1)")["author_url"])
+        for bad in ("https://linkedin.com./in/x", "https://lnkd.in/a", "http://a.com", "https://192.168.1.1/a", "https://u:p@evil.com/x"):
+            self.assertIsNone(core.safe_url(bad), bad)
+        self.assertEqual(core.safe_url("https://example.com/p?email=a@b.com#f"), "https://example.com/p")
+        self.assertEqual(core.links_in('<a href="https://www.reddit.com/user/x">u</a> https://myfolio.dev/me'), ["https://myfolio.dev/me"])
+        self.assertEqual(route("get hired as nurse")["preset"], "jobs")
+        for bad in ("https://wa.me/919876543210", "https://t.me/bob", "https://lnkd.in\\.evil.com/x", "https://%6cnkd.in/x", "https://a.com/x y", "https://a.com/\u202ejpg", "https://a.com/call/9876543210"):
+            self.assertIsNone(core.safe_url(bad), bad)
+    def test_hiring_sources_locked_and_forhire_filter(self):
+        import inspect
+        xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>[HIRING] Need dev</title><link href="https://www.reddit.com/r/x/1"/></entry><entry><title>[FOR HIRE] Dev</title><link href="https://www.reddit.com/r/x/2"/></entry></feed>'
+        orig = sources.get; sources.get = lambda u, *a, **k: xml
+        try:
+            self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire")), 2)
+            self.assertEqual(len(sources.reddit_rss(["dev"], 30, "forhire|offer")), 1)
+        finally: sources.get = orig
+        for bad in ("https://example.com/john.doe%40gmail.com", "https://example.com/+1-555-123-4567", "https://zoom.us/j/1", "https://linktr.ee/bob"):
+            self.assertIsNone(core.safe_url(bad), bad)
+        self.assertIn('spec["preset"] == "hiring"', inspect.getsource(run_search))
+
+class LinkSafety(unittest.TestCase):
+    def test_regional_and_contact_sites_are_refused(self):
+        for u in ("https://indeed.co.in/x", "https://linkedin.cn/in/a", "https://discordapp.com/users/1",
+                  "https://telegram.dog/a", "https://www.youtube.com/watch?v=abc"):
+            self.assertIsNone(core.safe_url(u), u)
+        self.assertEqual(core.safe_url("https://ok.com/portfolio/2024"), "https://ok.com/portfolio/2024")
+    def test_typed_blocked_sites_leave_the_text(self):
+        t = core.clean("see linkedin.com/in/john or www.upwork.com/f/x or x.com/john or discord.gg/abc or t.me/john and box.com/a")
+        for bad in ("linkedin", "upwork", " x.com", "discord", "t.me/john"): self.assertNotIn(bad, t)
+        self.assertIn("box.com/a", t)
+    def test_only_links_that_work(self):
+        self.assertEqual(core.links_in('<a href="https://drive.example/d/abcdef/view">https://drive.example/d/abc...</a>'), ["https://drive.example/d/abcdef/view"])
+        self.assertEqual(core.links_in("(see https://en.wikipedia.org/wiki/A_(b))."), ["https://en.wikipedia.org/wiki/A_(b)"])
+        self.assertEqual(core.links_in("https://remotive.com/job/track/1/blank.gif https://www.arbeitnow.nl/x https://a.example/p.jpg"), [])
+    def test_review_bypasses(self):
+        for s in ("linkedin.com./in/john", "linkedin.com:443/in/john", "...linkedin.com/in/john", "_t.me/john", "in.linkedin.com?x", "linkedin.com" + chr(92) + "in" + chr(92) + "john"):
+            self.assertEqual(core.clean("see " + s), "see [link removed]", s)
+        self.assertNotIn("john", core.clean("john.doe@indeed.com/jobs"))
+        for u in ("https://web.archive.org/web/2020/https://www.linkedin.com/in/jo", "https://twitter.co.uk/a",
+                  "https://drive.google.com/open?id=abc", "https://play.google.com/store/apps/details?id=a"):
+            self.assertIsNone(core.safe_url(u), u)
+        self.assertEqual(core.links_in("https://drive.example.com/file/d/1AbC..."), [])
+        self.assertEqual(core.links_in("[CV](https://jo.dev/cv)** (https://jo.dev),and"), ["https://jo.dev/cv", "https://jo.dev"])
+    def test_long_input_is_fast(self):
+        start = time.time()
+        core.clean("a." * 20000, 4000); core.links_in("<a href=x>" * 5000)
+        core.links_in("https://a.com/" + ")." * 60000)
+        self.assertLess(time.time() - start, 2)
+    def test_wanna_hire(self):
+        self.assertEqual(route("i wanna hire sm1 for logo design")["preset"], "hiring")
+        self.assertNotEqual(route("i wanna hire me out")["preset"], "hiring")
+
+class StdinSpec(unittest.TestCase):
+    def test_run_search_reads_spec_from_stdin(self):
+        import io, subprocess
+        d = os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts")
+        p = subprocess.run([sys.executable, "-I", os.path.join(d, "run_search.py"), "-", "--dry-run"],
+                           input=json.dumps({"intent": "x", "preset": "jobs", "queries": ["a"]}), capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("would_query", p.stdout)
+
+class RankedShape(unittest.TestCase):
+    def test_verify_accepts_picks_wrapper(self):
+        import verify_quotes
+        c = [{"id": "1", "title": "t", "text": "hello world quote here ok", "url": "u", "source": "s"}]
+        r = {"picks": [{"id": "1", "bucket": "exact", "quote": "hello world quote here"}]}
+        self.assertEqual(len(verify_quotes.verify(c, r)[0]), 1)
+
+class IntentOptional(unittest.TestCase):
+    def test_intent_defaults(self):
+        spec = {"preset": "hiring", "queries": ["react dev"]}
+        run_search.validate(spec); self.assertEqual(spec["intent"], "react dev")
+        with self.assertRaises(SystemExit): run_search.validate({"queries": ["a"]})
+
+class FlagForm(unittest.TestCase):
+    def test_flag_spec(self):
+        spec = run_search.flag_spec(["x", "--preset", "hiring", "--query", "a b", "--query", "c", "--must", "react", "--days", "60", "--out", "c.json"])
+        run_search.validate(spec)
+        self.assertEqual((spec["preset"], spec["queries"], spec["must"], spec["recency_days"]), ("hiring", ["a b", "c"], ["react"], 60))
+    def test_verify_pick_flags(self):
+        import subprocess, tempfile
+        d = os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts")
+        f = os.path.join(tempfile.mkdtemp(), "c.json")
+        with open(f, "w") as h: json.dump({"candidates": [{"id": "1", "title": "t", "text": "hello world quote here ok", "url": "u", "source": "s"}]}, h)
+        p = subprocess.run([sys.executable, "-I", os.path.join(d, "verify_quotes.py"), f, "--pick", "1|exact|hello world quote here"], capture_output=True, text=True)
+        self.assertEqual(len(json.loads(p.stdout)["verified"]), 1, p.stderr)
+
+class FreelanceSource(unittest.TestCase):
+    def test_only_seeking_freelancer_posts(self):
+        def fake(u, *a, **k):
+            if "tags=story" in u:
+                title = "Ask HN: Freelancer? Seeking freelancer? (December 2026)"
+                assert "author_jon_north" in u and "author_whoishiring" in u
+                assert abs(int(u.split("created_at_i>")[1].split("&")[0]) - sources._since(60)) < 5
+                return json.dumps({"hits": [{"objectID": "5", "title": title, "author": "impostor"},
+                                            {"objectID": "6", "title": "Ask HN: threads gone?", "author": "jon_north"},
+                                            {"objectID": "9", "title": title, "author": "jon_north"}]})
+            assert "story_9" in u
+            assert "query=" not in u  # no search words: Algolia would require every word
+            return json.dumps({"hits": [
+                {"objectID": "1", "parent_id": 9, "comment_text": "<p>SEEKING FREELANCER | React dev needed", "created_at_i": 5},
+                {"objectID": "2", "parent_id": 9, "comment_text": "SEEKING WORK | React dev available", "created_at_i": 6}]})
+        orig = sources.get; sources.get = fake
+        try:
+            out = sources.hn_freelance(["react"], 30)
+        finally: sources.get = orig
+        self.assertEqual([i["source"] for i in out], ["hn_freelance"])
+        self.assertEqual(len(out), 1)
+    def test_says_so_when_there_is_no_thread_or_no_buyer(self):
+        def fake(u, *a, **k):
+            if "tags=story" in u: return json.dumps({"hits": threads})
+            return json.dumps({"hits": [{"objectID": "2", "parent_id": 9, "comment_text": "SEEKING WORK | me"}]})
+        orig = sources.get, list(core.WARNINGS); sources.get = fake
+        try:
+            for threads, expect in (([], "No current"), ([{"objectID": "9", "author": "jon_north", "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)"}], "item?id=9")):
+                del core.WARNINGS[:]
+                self.assertEqual(sources.hn_freelance(["react"], 30), [])
+                self.assertIn(expect, core.WARNINGS[0])
+        finally: sources.get = orig[0]; core.WARNINGS[:] = orig[1]
 
 if __name__ == "__main__": unittest.main()
