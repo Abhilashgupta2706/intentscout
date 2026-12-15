@@ -10,7 +10,7 @@ It is **read-only**. It only reads public pages. It never posts, comments, messa
 ## 2. The four things you can ask for
 | You want to... | Type something like | How good is it today |
 |---|---|---|
-| **Find clients** (people who need what you sell) | `find clients for my web design studio` | Experimental. Often finds little. |
+| **Find public tenders** (UK only; for companies that sell to governments) | `find government tenders for my web design studio` | Real buyers, but formal bids with deadlines. Typing "find clients" runs the same search and is experimental: it mostly returns job seekers and chatter. General client finding is not offered in 1.0; it comes back when a free source with real buyers exists. |
 | **Find jobs** | `find jobs python remote` | The best one. Mostly remote and tech jobs. |
 | **Hire people** | `I need to hire a React developer` | Experimental. Shows only people who posted that they are available for work. |
 | **Find software** | `is there invoice software` | Experimental. |
@@ -86,7 +86,7 @@ The first time you use IntentScout, Claude Code may stop and ask "Do you want to
 ## 6. Things to know (honest limits)
 - **Free sources are thin.** Some searches find nothing. It then says so and tells you what it searched.
 - **Mostly remote and tech work.** Local trades (plumber, welder, electrician) rarely appear. For those, a local directory is faster.
-- **Find clients is the weakest.** Reddit, where buyers post, blocks this kind of access, so you get Hacker News and, for the UK only, public tenders. It will not pretend otherwise: if nothing clear turns up, it says so.
+- **General client finding is not a 1.0 feature.** It is dropped from the headline; tenders stay. Reddit, where buyers post, blocks this kind of access, so you get Hacker News and, for the UK only, public tenders. It will not pretend otherwise: if nothing clear turns up, it says so.
 - **Places are matched by word.** See "Places" above.
 - **Not a monitor.** No alerts, no schedules. You run it when you want.
 - **English works best.** Common shorthand and some Hindi-English words are understood.

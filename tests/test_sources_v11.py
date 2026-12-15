@@ -529,3 +529,10 @@ class PlaceFlagsFromClaude(unittest.TestCase):
         out = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts", "run_search.py"),
                               "--preset", "selling", "--query", "x", "--where", "us", "--not-where", "india", "--dry-run"], capture_output=True, text=True).stdout
         self.assertIn("location", out)
+
+
+class TenderRouting(unittest.TestCase):
+    def test_tender_phrases_go_to_selling(self):
+        import route_intent
+        for t in ("find government tenders for my web design studio", "uk public tenders for software", "any procurement notices for IT"):
+            self.assertEqual(route_intent.route(t)["preset"], "selling", t)

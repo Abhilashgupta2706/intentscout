@@ -50,7 +50,7 @@ RULES = [
               r"\b(remote|freelance|part\s*time|gig)\s+(jobs?|work|gigs?)\b", r"\bget\s+hired\b", r"\binternships?\b", r"\bfreshers?\b", r"\bjob\s+(search|hunting)\b", r"\bjob\s+hunting\b",
               r"\bwork\s+from\s+home\b", r"\b(openings?|vacanc(y|ies))\b", r"\b(night\s+shift|day\s+shift)\b", r"\bjobs?\s+for\b",
               rf"\b{ROLE}\s+(jobs?|roles?|positions?|gigs?)\b", r"\bjob\s+chahiye\b"]),
-    ("selling", [r"\b(find|get|need|want|looking\s+for|searching\s+for)\s+(more\s+|new\s+)?(clients?|customers?|leads?|buyers?|prospects?)\b",
+    ("selling", [r"\b(public\s+|government\s+|govt\s+|uk\s+)?(tenders?|procurement)\b", r"\b(find|get|need|want|looking\s+for|searching\s+for)\s+(more\s+|new\s+)?(clients?|customers?|leads?|buyers?|prospects?)\b",
                  r"\b(i'?m|i\s+am)\s+selling\b", r"\bi\s+sell\b", r"\bselling\s+my\b", r"\bsell\s+my\b", r"\bleads?\s+for\b",
                  r"\bwho\s+(needs|buys|wants)\b", r"\bfind\s+people\s+(who|that)\s+need\b", r"\b(client|customer)\s+chahiye\b",
                  r"\bmarket\s+my\b",

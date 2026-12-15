@@ -5,7 +5,7 @@
 Free, read-only helper for Claude. **Best today for remote and tech jobs; the other searches are experimental.** Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a short brief, a quote and reference links (the post, the poster's profile on the same site, and any links they wrote in the post). The brief uses only what the post itself says; nothing is looked up on other sites. **Exact** = the post clearly says what you asked for; **Might be it** = related, so check it yourself. IntentScout never opens the reference links or contacts anyone.
 
 Start with one of these (or just type "help"):
-- **Find clients**: "find clients for my web design studio" (experimental)
+- **Find public tenders** (UK only): "find government tenders for my web design studio". For companies that sell to governments. It is not general client finding: clients come back as a headline feature when a free source with real buyers exists. Typing "find clients" still runs, but it mostly returns job seekers and chatter, and says so.
 - **Find jobs**: "find jobs python remote"
 - **Hire people**: "I need to hire a React developer" (experimental; it shows posts where people advertise their own availability)
 - **Find software**: "is there invoice software" (experimental)
@@ -28,7 +28,7 @@ The skill writes only `candidates.json` in the folder you are working in (your s
 
 ## Known limits
 - Job sources are mostly remote and tech work. Local or trade work (electrician, welder, plumber) will rarely appear.
-- Client finding is still the weakest mode. Reddit, where buyers post, blocks automated reads, so it relies on Hacker News plus **UK public tenders** (formal bids with deadlines, from organisations, UK only; there is no free tender source for other places, and it says so).
+- **Client finding is not a headline feature in 1.0.** It does not work well enough to promise. Reddit, where buyers post, blocks automated reads, so it relies on Hacker News plus **UK public tenders** (formal bids with deadlines, from organisations, UK only; there is no free tender source for other places, and it says so).
 - Places are matched as words in the post text because free sources have no location field, so a post that never names its place can still be local.
 - Free sources are thin and can return nothing; the answer then says so and what was searched.
 - Emails and phone numbers are removed by pattern matching, so some can slip through. Names, handles and other contact details (Telegram, Discord) are not removed, and hiring posts often contain them.
