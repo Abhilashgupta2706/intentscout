@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+**Claude.ai chat**: `tools/build_skill_zip.py` builds the upload zip (one `intentscout/` folder, Claude Code-only `allowed-tools` line removed). When no website can be reached at all (a sandbox that allows only some sites), the search now reports `network_blocked` with a plain message and the list of websites to allow, instead of looking like "nothing found". Guide section "Using it in Claude.ai chat". The permission-question line is said only in Claude Code. Verified offline (a refusing proxy) and in a real allowlist-only sandbox; not yet in a signed-in claude.ai account.
+
 ## 1.0.0
 
 **Find jobs fixes**: posts that say the role is closed or filled are never shown; similar job titles (for example Frontend for React) are kept as "Might be it"; for the best few company (Greenhouse) listings the full description is read so skills can be checked; tracking parts of links (utm_*, fbclid) are removed.
