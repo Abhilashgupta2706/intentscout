@@ -408,7 +408,7 @@ class LinkSafety(unittest.TestCase):
                   "https://drive.google.com/open?id=abc", "https://play.google.com/store/apps/details?id=a"):
             self.assertIsNone(core.safe_url(u), u)
         self.assertEqual(core.links_in("https://drive.example.com/file/d/1AbC..."), [])
-        self.assertEqual(core.links_in("[CV](https://jo.dev/cv)** (https://jo.dev),and"), ["https://jo.dev/cv", "https://jo.dev"])
+        self.assertEqual(core.links_in("[CV](https://jo.dev/cv)** (https://jo.dev),and"), ["https://jo.dev"])  # the /cv link is left out on purpose
     def test_long_input_is_fast(self):
         start = time.time()
         core.clean("a." * 20000, 4000); core.links_in("<a href=x>" * 5000)
@@ -452,5 +452,10 @@ class FlagForm(unittest.TestCase):
         with open(f, "w") as h: json.dump({"candidates": [{"id": "1", "title": "t", "text": "hello world quote here ok", "url": "u", "source": "s"}]}, h)
         p = subprocess.run([sys.executable, "-I", os.path.join(d, "verify_quotes.py"), f, "--pick", "1|exact|hello world quote here"], capture_output=True, text=True)
         self.assertEqual(len(json.loads(p.stdout)["verified"]), 1, p.stderr)
+
+class NoCvLinks(unittest.TestCase):
+    def test_cv_links_dropped(self):
+        raw = "https://drive.google.com/file/d/abc/view https://x.dev/resume https://x.dev/my_cv.pdf https://x.dev/Jane-CV https://x.dev/about https://github.com/a"
+        self.assertEqual(core.links_in(raw), ["https://x.dev/about", "https://github.com/a"])
 
 if __name__ == "__main__": unittest.main()
