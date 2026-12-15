@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reject any ranked result whose quote is not literally in the candidate's text.
-Usage: verify_quotes.py CANDIDATES.json RANKED.json -> prints verified list + rejected count.
+Usage: verify_quotes.py CANDIDATES.json --pick "id|bucket|quote" [--pick ...]   (or RANKED.json | -) -> prints verified list + rejected count.
 RANKED.json: [{"id","bucket","reason","quote"}]"""
 import json, re, sys, unicodedata
 
@@ -28,7 +28,13 @@ def verify(candidates, ranked):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     with open(sys.argv[1], encoding="utf-8-sig") as f: cands = json.load(f)
-    if sys.argv[2] == "-": ranked = json.loads(sys.stdin.read().lstrip("\ufeff"))  # ranked list on stdin
+    if "--pick" in sys.argv:  # brace-free: --pick "id|bucket|quote" (repeat), no JSON on the command line
+        ranked = []
+        for i, a in enumerate(sys.argv):
+            if a == "--pick" and i + 1 < len(sys.argv):
+                parts = sys.argv[i + 1].split("|", 2)
+                if len(parts) == 3: ranked.append({"id": parts[0].strip(), "bucket": parts[1].strip(), "quote": parts[2]})
+    elif sys.argv[2] == "-": ranked = json.loads(sys.stdin.read().lstrip("\ufeff"))  # ranked list on stdin
     else:
         with open(sys.argv[2], encoding="utf-8-sig") as f: ranked = json.load(f)
     cands = cands.get("candidates", cands)

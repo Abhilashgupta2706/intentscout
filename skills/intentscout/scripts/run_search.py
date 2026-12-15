@@ -40,14 +40,38 @@ def validate(spec):
         v = spec.get(key, [])
         spec[key] = [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
 
+def flag_spec(argv):
+    """Build the spec from plain flags: --preset P --query Q (1-6x) --must W --nice W --exclude W --days N --max N --intent T --sources S"""
+    multi = {"--query": "queries", "--must": "must", "--nice": "nice", "--exclude": "exclude", "--sources": "sources"}
+    single = {"--preset": "preset", "--intent": "intent", "--days": "recency_days", "--max": "max_items"}
+    spec, i = {}, 1
+    while i < len(argv):
+        a = argv[i]
+        if a in multi or a in single:
+            if i + 1 >= len(argv): raise SystemExit(f"{a} needs a value")
+            v = argv[i + 1]; i += 2
+            if a in multi: spec.setdefault(multi[a], []).append(v)
+            else: spec[single[a]] = v
+        elif a == "--out": i += 2
+        else: i += 1
+    for k in ("recency_days", "max_items"):
+        if k in spec:
+            try: spec[k] = int(spec[k])
+            except ValueError: raise SystemExit(f"{k} must be a whole number")
+    return spec
+
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     if "--forget" in argv:
         had = core.forget()
         print(json.dumps({"forgot_history": had, "message": "Cleared the saved history and cached pages." if had else "Nothing to forget."})); return
-    if len(argv) < 2 or argv[1].startswith("--"): raise SystemExit("usage: run_search.py SPEC.json|- [--out FILE] [--dry-run] [--new-only] | --forget")
+    spec = None
+    if "--preset" in argv:  # brace-free form: no JSON in the command line, so Claude Code needs no prompt
+        spec = flag_spec(argv)
+    elif len(argv) < 2 or argv[1].startswith("--"): raise SystemExit("usage: run_search.py --preset P --query Q [--query Q] [--must W] [--exclude W] [--days N] [--max N] [--out FILE] [--dry-run] [--new-only] | SPEC.json|- | --forget [--out FILE] [--dry-run] [--new-only] | --forget")
     try:
-        if argv[1] == "-":  # spec on stdin: no file to write, so no permission prompt for a file write
+        if spec is not None: pass
+        elif argv[1] == "-":  # spec on stdin: no file to write, so no permission prompt for a file write
             spec = json.loads(sys.stdin.read().lstrip("\ufeff"))
         else:
             with open(argv[1], encoding="utf-8-sig") as f: spec = json.load(f)

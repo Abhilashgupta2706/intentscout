@@ -440,4 +440,17 @@ class IntentOptional(unittest.TestCase):
         run_search.validate(spec); self.assertEqual(spec["intent"], "react dev")
         with self.assertRaises(SystemExit): run_search.validate({"queries": ["a"]})
 
+class FlagForm(unittest.TestCase):
+    def test_flag_spec(self):
+        spec = run_search.flag_spec(["x", "--preset", "hiring", "--query", "a b", "--query", "c", "--must", "react", "--days", "60", "--out", "c.json"])
+        run_search.validate(spec)
+        self.assertEqual((spec["preset"], spec["queries"], spec["must"], spec["recency_days"]), ("hiring", ["a b", "c"], ["react"], 60))
+    def test_verify_pick_flags(self):
+        import subprocess, tempfile
+        d = os.path.join(os.path.dirname(__file__), "..", "skills", "intentscout", "scripts")
+        f = os.path.join(tempfile.mkdtemp(), "c.json")
+        with open(f, "w") as h: json.dump({"candidates": [{"id": "1", "title": "t", "text": "hello world quote here ok", "url": "u", "source": "s"}]}, h)
+        p = subprocess.run([sys.executable, "-I", os.path.join(d, "verify_quotes.py"), f, "--pick", "1|exact|hello world quote here"], capture_output=True, text=True)
+        self.assertEqual(len(json.loads(p.stdout)["verified"]), 1, p.stderr)
+
 if __name__ == "__main__": unittest.main()
