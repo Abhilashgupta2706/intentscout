@@ -1,0 +1,56 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, python: "3.8" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - name: Offline tests (stdlib only, no network)
+        run: python -I -m unittest discover tests
+      - name: Every script compiles
+        run: python -I -m compileall -q skills tests
+
+  manifests:
+    name: manifests and skill file
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: JSON files parse, plugin and skill metadata present
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          bad = []
+          for p in pathlib.Path('.').rglob('*.json'):
+              if '.git' in p.parts: continue
+              try: json.loads(p.read_text(encoding='utf-8'))
+              except Exception as e: bad.append(f'{p}: {e}')
+          plugin = json.loads(pathlib.Path('.claude-plugin/plugin.json').read_text())
+          for k in ('name', 'version', 'license'):
+              if not plugin.get(k): bad.append(f'plugin.json missing {k}')
+          skill = pathlib.Path('skills/intentscout/SKILL.md').read_text(encoding='utf-8')
+          m = re.match(r'---\n(.*?)\n---', skill, re.S)
+          if not m or 'name:' not in m.group(1) or 'description:' not in m.group(1):
+              bad.append('SKILL.md front matter needs name and description')
+          print('\n'.join(bad) or 'ok')
+          sys.exit(1 if bad else 0)
+          PY

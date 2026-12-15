@@ -1,5 +1,11 @@
 # IntentScout
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/Abhilashgupta2706/intentscout/ci.yml?branch=main&label=CI)](https://github.com/Abhilashgupta2706/intentscout/actions/workflows/ci.yml)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![Read-only](https://img.shields.io/badge/read--only-never%20posts-informational)
+
 **New here and not technical? Read the [plain guide](docs/GUIDE.md).** It explains what this is, how to install it, how to use it and its limits, step by step.
 
 Free, read-only helper for Claude. **Best today for remote and tech jobs; the other searches are experimental.** Say what you need in plain words; it searches free public sources and shows the newest matches first, each marked **Exact** or **Might be it**, with a short brief, a quote and reference links (the post, the poster's profile on the same site, and any links they wrote in the post). The brief uses only what the post itself says; nothing is looked up on other sites. **Exact** = the post clearly says what you asked for; **Might be it** = related, so check it yourself. IntentScout never opens the reference links or contacts anyone.
@@ -53,3 +59,12 @@ Follow each source's terms and privacy law for anything you do with results. See
 
 ## Develop
 From the repository root: `python3 -I -m unittest discover tests` (offline). Live check: `python3 skills/intentscout/scripts/doctor.py`. Quality check: `python3 tests/eval/precision.py labels.json`.
+
+## Contributing
+Pull requests are welcome; CI runs the offline tests on Linux, Windows and macOS. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Security or privacy problems: [SECURITY.md](SECURITY.md). Working with an AI assistant? Point it at [AGENTS.md](AGENTS.md).
+
+## Maintainer
+[Abhilash Gupta](https://github.com/Abhilashgupta2706). If this helps you, a star helps others find it.
+
+## License
+[MIT](LICENSE)
