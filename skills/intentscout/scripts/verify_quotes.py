@@ -10,6 +10,8 @@ MIN_QUOTE = 12  # characters; a one-word quote proves nothing
 def verify(candidates, ranked):
     by_id = {str(c["id"]): c for c in candidates}
     ok, bad = [], []
+    if isinstance(ranked, dict):  # also accept {"picks": [...]}
+        ranked = next((ranked[k] for k in ("picks", "ranked", "results") if isinstance(ranked.get(k), list)), [])
     for r in ranked if isinstance(ranked, list) else []:
         if not isinstance(r, dict):
             continue

@@ -38,11 +38,13 @@ Prepare the search spec per `schemas/search_spec.json` (do not write it to a fil
 `python "<skill folder>/scripts/run_search.py" - --out candidates.json` with the spec JSON given on stdin (a here-document: `<<'EOF'` ... `EOF`) (the same JSON is printed, so do not read the file again; add `--new-only` to hide links seen before; `--dry-run` for a cost estimate; `--forget` clears history and cache). Python 3.8+, no packages.
 
 ## 4. Rank
-Use the output's `rubric`. Judge only `candidates`. For each pick give `id`, `bucket` (exact or maybe), a reason of 20 words or fewer, and a `quote` of at least 12 characters (aim for a full phrase) copied word for word from that candidate. Do not save it as a file: run `python "<skill folder>/scripts/verify_quotes.py" candidates.json -` with the ranked JSON on stdin (here-document); drop anything rejected. Never claim a match you did not see.
+Use the output's `rubric`. Judge only `candidates`. For each pick give `id`, `bucket` (exact or maybe), a reason of 20 words or fewer, and a `quote` of at least 12 characters (aim for a full phrase) copied word for word from that candidate. Do not save it as a file: run `python "<skill folder>/scripts/verify_quotes.py" candidates.json -` with the ranked JSON on stdin (here-document), written as a plain JSON list: `[{"id":"...","bucket":"exact","reason":"...","quote":"..."}]` and nothing else; drop anything rejected. Never claim a match you did not see.
 
 ## 5. Report (plain language)
 Newest first, each with age ("3 days ago", "date unknown"), source name, bucket, one-line reason, a short "Brief" (see below), quote, and "More" reference links (see below). Two groups: Exact, Might be it. If the preset is experimental, say so in one line. Then:
 - "What I searched": sources that worked and any that were skipped, in plain words (from `searched` and `warnings`).
+- If only one source returned results (the rest blocked or empty), say so plainly, for example: "Only Hacker News answered this time; Reddit and others were blocked, so this is a thin view."
+- For people results, end with this exact honesty line: "Links are only what each person shared publicly or their profile page on the same site; a link can contain a username or name. No emails or phone numbers are shown." Never claim that no names are included.
 - If `note` is set or nothing good was found, say so honestly and suggest one rewrite with an example.
 
 ## Rules

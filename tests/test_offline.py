@@ -427,4 +427,11 @@ class StdinSpec(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("would_query", p.stdout)
 
+class RankedShape(unittest.TestCase):
+    def test_verify_accepts_picks_wrapper(self):
+        import verify_quotes
+        c = [{"id": "1", "title": "t", "text": "hello world quote here ok", "url": "u", "source": "s"}]
+        r = {"picks": [{"id": "1", "bucket": "exact", "quote": "hello world quote here"}]}
+        self.assertEqual(len(verify_quotes.verify(c, r)[0]), 1)
+
 if __name__ == "__main__": unittest.main()
