@@ -456,8 +456,14 @@ class FlagForm(unittest.TestCase):
 class FreelanceSource(unittest.TestCase):
     def test_only_seeking_freelancer_posts(self):
         def fake(u, *a, **k):
-            if "author_whoishiring" in u:
-                return json.dumps({"hits": [{"objectID": "9", "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)"}]})
+            if "tags=story" in u:
+                title = "Ask HN: Freelancer? Seeking freelancer? (December 2026)"
+                assert "author_jon_north" in u and "author_whoishiring" in u
+                assert abs(int(u.split("created_at_i>")[1].split("&")[0]) - sources._since(60)) < 5
+                return json.dumps({"hits": [{"objectID": "5", "title": title, "author": "impostor"},
+                                            {"objectID": "6", "title": "Ask HN: threads gone?", "author": "jon_north"},
+                                            {"objectID": "9", "title": title, "author": "jon_north"}]})
+            assert "story_9" in u
             assert "query=" not in u  # no search words: Algolia would require every word
             return json.dumps({"hits": [
                 {"objectID": "1", "parent_id": 9, "comment_text": "<p>SEEKING FREELANCER | React dev needed", "created_at_i": 5},
@@ -468,5 +474,16 @@ class FreelanceSource(unittest.TestCase):
         finally: sources.get = orig
         self.assertEqual([i["source"] for i in out], ["hn_freelance"])
         self.assertEqual(len(out), 1)
+    def test_says_so_when_there_is_no_thread_or_no_buyer(self):
+        def fake(u, *a, **k):
+            if "tags=story" in u: return json.dumps({"hits": threads})
+            return json.dumps({"hits": [{"objectID": "2", "parent_id": 9, "comment_text": "SEEKING WORK | me"}]})
+        orig = sources.get, list(core.WARNINGS); sources.get = fake
+        try:
+            for threads, expect in (([], "No current"), ([{"objectID": "9", "author": "jon_north", "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)"}], "item?id=9")):
+                del core.WARNINGS[:]
+                self.assertEqual(sources.hn_freelance(["react"], 30), [])
+                self.assertIn(expect, core.WARNINGS[0])
+        finally: sources.get = orig[0]; core.WARNINGS[:] = orig[1]
 
 if __name__ == "__main__": unittest.main()

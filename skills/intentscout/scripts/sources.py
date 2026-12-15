@@ -83,13 +83,27 @@ def hn_hiring(queries, days, arg=None):
     return [i for i in _hn_thread_comments("Who is hiring", "hn_hiring", queries)
             if "willing to relocate:" not in i["text"].lower() and not i["text"].lower().startswith("seeking work")]
 
+# The official account stopped posting this thread after October 2025; a community member posts it since.
+# Only these two are trusted, because anyone can post a thread with the same title.
+FREELANCE_POSTERS = ("whoishiring", "jon_north")
+FREELANCE_TITLE = "ask hn: freelancer? seeking freelancer?"
+
+def _hn_freelance_thread():
+    authors = ",".join("author_" + a for a in FREELANCE_POSTERS)
+    url = ("https://hn.algolia.com/api/v1/search_by_date?query=Seeking+freelancer&tags=story,(" + authors +
+           f")&numericFilters=created_at_i>{_since(60)}&hitsPerPage=10")  # monthly: never fall back to a dead thread
+    for h in _json(url).get("hits") or []:
+        if h.get("author") in FREELANCE_POSTERS and str(h.get("title") or "").lower().startswith(FREELANCE_TITLE) and h.get("objectID"):
+            return h
+    return None
+
 def hn_freelance(queries, days, arg=None):
     """Buyers only: people who wrote 'SEEKING FREELANCER' in the monthly freelancer thread.
     Reads the thread itself (up to 300 comments, no search words) and lets the filter match locally,
     because Algolia needs every search word to appear and long phrases found nothing."""
-    story = _hn_thread("Seeking freelancer")
+    story = _hn_freelance_thread()
     if not story:
-        warn("Could not find the latest Hacker News thread 'Seeking freelancer'.")
+        warn("No current Hacker News freelancer thread found (looked for one from the last 60 days).")
         return []
     out = []
     for page in range(3):
@@ -103,6 +117,9 @@ def hn_freelance(queries, days, arg=None):
                      f"https://news.ycombinator.com/item?id={h['objectID']}", h.get("created_at_i"), author_url=_hn_user(h))
             except BAD: continue
         if len(hits) < 100: break
+    if not out:
+        who = "" if story.get("author") == "whoishiring" else "community-run, "
+        warn(f"Checked this Hacker News thread: {story['title']} ({who}https://news.ycombinator.com/item?id={story['objectID']}). Nobody in it is asking to hire a freelancer right now.")
     return out
 
 def hn_wants_hired(queries, days, arg=None):
